@@ -48,20 +48,24 @@ Status legend: `[x]` done (tests + acceptance criteria verified) · `[~]` in pro
 
 
 ## Engine 03 - Market Research
-- [ ] Research question / hypothesis records
-- [ ] Experiment definitions & runs (reproducible)
-- [ ] Statistical analyzer (+ multiple testing, overlap handling)
-- [ ] Event study analyzer
-- [ ] Deterministic research critic
-- [ ] Knowledge base + reports
-- [ ] Acceptance criteria verified
+- [x] Research question / hypothesis records
+- [x] Experiment definitions & runs (reproducible)
+- [x] Statistical analyzer (+ multiple testing, overlap handling)
+- [x] Event study analyzer
+- [x] Deterministic research critic
+- [x] Knowledge base + reports
+- [x] Acceptance criteria verified
+  Evidence: `docs/engines/engine03_market_research.md`. Real studies stored: vol-compression (relative) accepted by pre-registered rule (flagged as largely mechanical mean reversion), absolute variant rejected, OI-in-uptrend inconclusive.
+
 
 ## Engine 04 - Market Regime
-- [ ] Feature normalization (point-in-time)
-- [ ] Rule-based baseline classifier
-- [ ] Statistical models (clustering / HMM) compared to baseline
-- [ ] Confidence, transitions, regime store, performance analyzer
-- [ ] Acceptance criteria verified
+- [x] Feature normalization (point-in-time)
+- [x] Rule-based baseline classifier
+- [x] Statistical models (clustering / HMM) compared to baseline
+- [x] Confidence, transitions, regime store, performance analyzer
+- [x] Acceptance criteria verified
+  Evidence: `docs/engines/engine04_market_regime.md`. Rule baseline remains default (most stable); trend labels show no forward-return edge after multiple-testing correction; liquidity `unavailable` (no bookDepth history ingested).
+
 
 ## Engine 05 - Strategy Research
 - [ ] Strategy specification registry + versioning

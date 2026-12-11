@@ -1,0 +1,254 @@
+{
+  "strategy_id": "BTC-001",
+  "version": "1.0.0",
+  "name": "Regime-Aware Trend Following",
+  "family": "trend_following",
+  "stage": "research_candidate",
+  "instrument": {
+    "symbol": "BTCUSDT",
+    "base_asset": "BTC",
+    "quote_asset": "USDT",
+    "venue": "binance",
+    "market_type": "usdm_perp"
+  },
+  "timeframe": "1h",
+  "context_timeframe": "4h",
+  "required_data": [
+    "candles:1h",
+    "candles:4h",
+    "funding_rates",
+    "regime_labels:rules"
+  ],
+  "features": [
+    {
+      "name": "ema_fast",
+      "feature_ref": "strat_ema@1",
+      "definition": "EMA(close, ema_fast_bars) on closed 1h bars"
+    },
+    {
+      "name": "ema_slow",
+      "feature_ref": "strat_ema@1",
+      "definition": "EMA(close, ema_slow_bars) on closed 1h bars"
+    },
+    {
+      "name": "ctx_trend",
+      "feature_ref": "strat_ctx_trend@1",
+      "definition": "sign(close - SMA(close, ctx_sma_bars)) of the last CLOSED 4h bar"
+    },
+    {
+      "name": "momentum",
+      "feature_ref": "strat_roc@1",
+      "definition": "close_t / close_{t-momentum_bars} - 1"
+    },
+    {
+      "name": "atr_14",
+      "feature_ref": "atr_14@1",
+      "definition": "Wilder ATR(14) of 1h bars (Engine 01)"
+    },
+    {
+      "name": "realized_vol_168",
+      "feature_ref": "realized_vol_168@1",
+      "definition": "annualised 168-bar realized volatility (Engine 01)"
+    },
+    {
+      "name": "size_exposure",
+      "feature_ref": "strat_vol_target_exposure@1",
+      "definition": "min(max_leverage, target_vol_annual / realized_vol_168)"
+    },
+    {
+      "name": "regime_label",
+      "feature_ref": null,
+      "definition": "Engine 04 rules-model regime label of the same closed 1h bar"
+    }
+  ],
+  "entry_rules": [
+    {
+      "rule_id": "L1",
+      "description": "1h trend up",
+      "expression": "ema_fast > ema_slow",
+      "side": "long"
+    },
+    {
+      "rule_id": "L2",
+      "description": "4h context trend up (last closed 4h bar)",
+      "expression": "ctx_trend == 1",
+      "side": "long"
+    },
+    {
+      "rule_id": "L3",
+      "description": "positive momentum",
+      "expression": "momentum > 0",
+      "side": "long"
+    },
+    {
+      "rule_id": "L4",
+      "description": "regime agrees (if require_regime_direction)",
+      "expression": "regime_label in {bullish_low_vol, bullish_high_vol}",
+      "side": "long"
+    },
+    {
+      "rule_id": "S1",
+      "description": "1h trend down",
+      "expression": "ema_fast < ema_slow",
+      "side": "short"
+    },
+    {
+      "rule_id": "S2",
+      "description": "4h context trend down (last closed 4h bar)",
+      "expression": "ctx_trend == -1",
+      "side": "short"
+    },
+    {
+      "rule_id": "S3",
+      "description": "negative momentum",
+      "expression": "momentum < 0",
+      "side": "short"
+    },
+    {
+      "rule_id": "S4",
+      "description": "regime agrees (if require_regime_direction)",
+      "expression": "regime_label in {bearish_low_vol, bearish_high_vol}",
+      "side": "short"
+    },
+    {
+      "rule_id": "C1",
+      "description": "no re-entry during cooldown after a stop-loss exit",
+      "expression": "not (last_exit_reason == stop_loss and bars_since_exit < reentry_cooldown_bars)",
+      "side": "long"
+    }
+  ],
+  "exit_rules": [
+    {
+      "rule_id": "X1",
+      "description": "1h trend invalidated",
+      "expression": "long: ema_fast < ema_slow; short: ema_fast > ema_slow"
+    },
+    {
+      "rule_id": "X2",
+      "description": "4h context trend flips against the position",
+      "expression": "long: ctx_trend == -1; short: ctx_trend == 1"
+    },
+    {
+      "rule_id": "X3",
+      "description": "maximum holding period",
+      "expression": "bars_held >= max_holding_bars"
+    }
+  ],
+  "stop_loss": {
+    "type": "atr_multiple",
+    "value": 2.0
+  },
+  "take_profit": null,
+  "position_sizing": {
+    "method": "volatility_target",
+    "params": {
+      "target_vol_annual": 0.2,
+      "max_leverage": 1.0,
+      "vol_feature": "realized_vol_168@1"
+    }
+  },
+  "max_holding_bars": 168,
+  "cost_assumptions": {
+    "taker_fee_bps": 5.0,
+    "maker_fee_bps": 2.0,
+    "slippage_model": "volatility_scaled",
+    "slippage_bps": 2.0,
+    "include_funding": true,
+    "notes": "Binance USD-M regular-tier fees (0.05% taker / 0.02% maker) at time of writing; slippage 2 bps per side + 0.02 x ATR(14) bps of the last closed bar (uncalibrated assumption); real funding at actual funding timestamps."
+  },
+  "regime_constraints": {
+    "allowed_regimes": [
+      "bullish_low_vol",
+      "bullish_high_vol",
+      "bearish_low_vol",
+      "bearish_high_vol"
+    ],
+    "blocked_regimes": [
+      "sideways_low_vol",
+      "sideways_high_vol",
+      "unknown"
+    ]
+  },
+  "invalidating_conditions": [
+    "Data quality: candle gaps or stale data on the 1h perp series (no new entries while features are null).",
+    "Cost assumptions materially worse than modelled (fees, slippage, funding) - re-run cost stress before any promotion.",
+    "Trend-following edge absent out of sample: no positive net expectancy after costs in walk-forward windows.",
+    "Engine 04 regime labels unavailable (entries are blocked: label treated as 'unknown')."
+  ],
+  "parameters": [
+    {
+      "name": "ema_fast_bars",
+      "value": 20,
+      "rationale": "conventional 20-bar fast EMA (same window as Engine 01 ema_20@1); conventional default, not optimized",
+      "research_ref": null
+    },
+    {
+      "name": "ema_slow_bars",
+      "value": 50,
+      "rationale": "conventional 50-bar slow EMA (same window as Engine 01 ema_50@1); conventional default, not optimized",
+      "research_ref": null
+    },
+    {
+      "name": "ctx_sma_bars",
+      "value": 50,
+      "rationale": "50 x 4h bars (~8 days): same context trend window as Engine 04's rules model (trend_sma_ctx=50); conventional default, not optimized",
+      "research_ref": null
+    },
+    {
+      "name": "momentum_bars",
+      "value": 24,
+      "rationale": "one day of 1h bars, the momentum window used by Engine 04; conventional default, not optimized",
+      "research_ref": null
+    },
+    {
+      "name": "atr_stop_mult",
+      "value": 2.0,
+      "rationale": "conventional 2 x ATR protective stop (Turtle-style 'N' stop); conventional default, not optimized",
+      "research_ref": null
+    },
+    {
+      "name": "max_holding_bars",
+      "value": 168,
+      "rationale": "one week; bounds exposure to stale trend signals; conventional default, not optimized",
+      "research_ref": null
+    },
+    {
+      "name": "target_vol_annual",
+      "value": 0.2,
+      "rationale": "risk-budget choice: 20% annualised volatility target (about 0.3-0.5x equity at typical BTC volatility); not fitted to returns",
+      "research_ref": null
+    },
+    {
+      "name": "max_leverage",
+      "value": 1.0,
+      "rationale": "no leverage: exposure capped at 100% of equity (risk choice, not fitted)",
+      "research_ref": null
+    },
+    {
+      "name": "reentry_cooldown_bars",
+      "value": 24,
+      "rationale": "one day without re-entry after a stop-loss to avoid immediate churn; conventional default, not optimized",
+      "research_ref": null
+    },
+    {
+      "name": "allow_short",
+      "value": true,
+      "rationale": "perpetual allows symmetric shorts; trend hypothesis is direction-agnostic; design choice, not fitted",
+      "research_ref": null
+    },
+    {
+      "name": "require_regime_direction",
+      "value": true,
+      "rationale": "enter only when Engine 04's trend state agrees with the trade direction (plan: optional regime filter); design choice, not fitted",
+      "research_ref": null
+    }
+  ],
+  "code_ref": {
+    "module": "quantlab.strategy.library",
+    "entrypoint": "RegimeAwareTrend",
+    "code_commit": null
+  },
+  "research_finding_ids": [],
+  "parent_version": null,
+  "change_reason": null
+}

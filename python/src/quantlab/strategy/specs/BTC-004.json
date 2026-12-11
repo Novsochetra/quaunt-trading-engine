@@ -1,0 +1,102 @@
+{
+  "strategy_id": "BTC-004",
+  "version": "1.0.0",
+  "name": "Time-Series Momentum (baseline)",
+  "family": "momentum",
+  "stage": "research_candidate",
+  "instrument": {
+    "symbol": "BTCUSDT",
+    "base_asset": "BTC",
+    "quote_asset": "USDT",
+    "venue": "binance",
+    "market_type": "usdm_perp"
+  },
+  "timeframe": "1h",
+  "context_timeframe": null,
+  "required_data": [
+    "candles:1h",
+    "funding_rates"
+  ],
+  "features": [
+    {
+      "name": "tsmom",
+      "feature_ref": "strat_roc@1",
+      "definition": "close_t / close_{t-lookback_bars} - 1"
+    }
+  ],
+  "entry_rules": [
+    {
+      "rule_id": "L1",
+      "description": "positive lookback return",
+      "expression": "tsmom > 0",
+      "side": "long"
+    },
+    {
+      "rule_id": "S1",
+      "description": "negative lookback return",
+      "expression": "tsmom < 0",
+      "side": "short"
+    }
+  ],
+  "exit_rules": [
+    {
+      "rule_id": "X1",
+      "description": "sign of lookback return flips",
+      "expression": "long: tsmom <= 0; short: tsmom >= 0"
+    }
+  ],
+  "stop_loss": null,
+  "take_profit": null,
+  "position_sizing": {
+    "method": "fixed_fraction",
+    "params": {
+      "position_fraction": 1.0
+    }
+  },
+  "max_holding_bars": null,
+  "cost_assumptions": {
+    "taker_fee_bps": 5.0,
+    "maker_fee_bps": 2.0,
+    "slippage_model": "volatility_scaled",
+    "slippage_bps": 2.0,
+    "include_funding": true,
+    "notes": "Binance USD-M regular-tier fees (0.05% taker / 0.02% maker) at time of writing; slippage 2 bps per side + 0.02 x ATR(14) bps of the last closed bar (uncalibrated assumption); real funding at actual funding timestamps."
+  },
+  "regime_constraints": {
+    "allowed_regimes": [],
+    "blocked_regimes": []
+  },
+  "invalidating_conditions": [
+    "Data quality: candle gaps or stale data on the 1h perp series (no new entries while features are null).",
+    "Cost assumptions materially worse than modelled (fees, slippage, funding) - re-run cost stress before any promotion.",
+    "Baseline: exists for comparison; not a candidate unless it survives validation on its own."
+  ],
+  "parameters": [
+    {
+      "name": "lookback_bars",
+      "value": 168,
+      "rationale": "one-week lookback (168 x 1h bars); time-series momentum convention scaled to intraday data; conventional default, not optimized",
+      "research_ref": null
+    },
+    {
+      "name": "position_fraction",
+      "value": 1.0,
+      "rationale": "baseline sizing: 1x equity notional, no leverage",
+      "research_ref": null
+    },
+    {
+      "name": "allow_short",
+      "value": true,
+      "rationale": "symmetric baseline on a perpetual",
+      "research_ref": null
+    }
+  ],
+  "code_ref": {
+    "module": "quantlab.strategy.library",
+    "entrypoint": "TimeSeriesMomentum",
+    "code_commit": null
+  },
+  "research_finding_ids": [],
+  "parent_version": null,
+  "change_reason": null
+}

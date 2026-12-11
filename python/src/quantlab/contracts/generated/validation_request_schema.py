@@ -15,6 +15,12 @@ class WalkForward(BaseModel):
     test_bars: Annotated[int, Field(ge=1)]
     step_bars: Annotated[int, Field(ge=1)]
     embargo_bars: Annotated[int, Field(ge=0)]
+    anchored: Annotated[
+        bool | None,
+        Field(
+            description="Anchored (expanding) train windows instead of rolling ones. Optional; default false."
+        ),
+    ] = False
 
 
 class CostStressMultiplier(RootModel[float]):
@@ -52,3 +58,15 @@ class ValidationRequest(BaseModel):
     cost_stress_multipliers: list[CostStressMultiplier]
     requested_by: common_schema.Actor
     provenance: common_schema.Provenance
+    random_seed: Annotated[
+        int | None,
+        Field(
+            description="Seed for every resampling step (bootstrap, perturbation). Optional; null = validator default."
+        ),
+    ] = None
+    candidate_id: Annotated[
+        str | None,
+        Field(
+            description="StrategyCandidate (Engine 05) that triggered the request; its parameter_trials feed multiple-testing corrections. Optional."
+        ),
+    ] = None

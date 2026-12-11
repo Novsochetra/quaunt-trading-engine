@@ -316,6 +316,36 @@
     },
     "provenance": {
       "$ref": "common.schema.json#/$defs/Provenance"
+    },
+    "gate_policy": {
+      "description": "Versioned gate policy whose thresholds produced the decision. Optional for backward compatibility.",
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "policy_id",
+            "version",
+            "content_hash"
+          ],
+          "properties": {
+            "policy_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "version": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "content_hash": {
+              "$ref": "common.schema.json#/$defs/Sha256"
+            }
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
     }
   }
 }

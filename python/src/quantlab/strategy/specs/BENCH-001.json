@@ -1,0 +1,76 @@
+{
+  "strategy_id": "BENCH-001",
+  "version": "1.0.0",
+  "name": "Buy and Hold BTCUSDT Perpetual (benchmark)",
+  "family": "benchmark",
+  "stage": "research_candidate",
+  "instrument": {
+    "symbol": "BTCUSDT",
+    "base_asset": "BTC",
+    "quote_asset": "USDT",
+    "venue": "binance",
+    "market_type": "usdm_perp"
+  },
+  "timeframe": "1h",
+  "context_timeframe": null,
+  "required_data": [
+    "candles:1h",
+    "funding_rates"
+  ],
+  "features": [],
+  "entry_rules": [
+    {
+      "rule_id": "L1",
+      "description": "enter long at the first decision bar",
+      "expression": "flat and never exited",
+      "side": "long"
+    }
+  ],
+  "exit_rules": [
+    {
+      "rule_id": "X0",
+      "description": "held to the end of the window (closed by the engine as end_of_data)",
+      "expression": "never"
+    }
+  ],
+  "stop_loss": null,
+  "take_profit": null,
+  "position_sizing": {
+    "method": "fixed_fraction",
+    "params": {
+      "position_fraction": 1.0
+    }
+  },
+  "max_holding_bars": null,
+  "cost_assumptions": {
+    "taker_fee_bps": 5.0,
+    "maker_fee_bps": 2.0,
+    "slippage_model": "volatility_scaled",
+    "slippage_bps": 2.0,
+    "include_funding": true,
+    "notes": "Binance USD-M regular-tier fees (0.05% taker / 0.02% maker) at time of writing; slippage 2 bps per side + 0.02 x ATR(14) bps of the last closed bar (uncalibrated assumption); real funding at actual funding timestamps."
+  },
+  "regime_constraints": {
+    "allowed_regimes": [],
+    "blocked_regimes": []
+  },
+  "invalidating_conditions": [
+    "Benchmark only - never a trading candidate."
+  ],
+  "parameters": [
+    {
+      "name": "position_fraction",
+      "value": 1.0,
+      "rationale": "benchmark: 1x equity notional, no leverage",
+      "research_ref": null
+    }
+  ],
+  "code_ref": {
+    "module": "quantlab.strategy.library",
+    "entrypoint": "BuyAndHold",
+    "code_commit": null
+  },
+  "research_finding_ids": [],
+  "parent_version": null,
+  "change_reason": null
+}

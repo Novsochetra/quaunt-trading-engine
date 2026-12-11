@@ -1,0 +1,137 @@
+{
+  "strategy_id": "BTC-003",
+  "version": "1.0.0",
+  "name": "Donchian Breakout (baseline)",
+  "family": "breakout",
+  "stage": "research_candidate",
+  "instrument": {
+    "symbol": "BTCUSDT",
+    "base_asset": "BTC",
+    "quote_asset": "USDT",
+    "venue": "binance",
+    "market_type": "usdm_perp"
+  },
+  "timeframe": "1h",
+  "context_timeframe": null,
+  "required_data": [
+    "candles:1h",
+    "funding_rates"
+  ],
+  "features": [
+    {
+      "name": "dc_entry_high",
+      "feature_ref": "strat_donchian_high@1",
+      "definition": "max(high of previous entry_bars bars)"
+    },
+    {
+      "name": "dc_entry_low",
+      "feature_ref": "strat_donchian_low@1",
+      "definition": "min(low of previous entry_bars bars)"
+    },
+    {
+      "name": "dc_exit_high",
+      "feature_ref": "strat_donchian_high@1",
+      "definition": "max(high of previous exit_bars bars)"
+    },
+    {
+      "name": "dc_exit_low",
+      "feature_ref": "strat_donchian_low@1",
+      "definition": "min(low of previous exit_bars bars)"
+    },
+    {
+      "name": "atr_14",
+      "feature_ref": "atr_14@1",
+      "definition": "Wilder ATR(14) (Engine 01)"
+    }
+  ],
+  "entry_rules": [
+    {
+      "rule_id": "L1",
+      "description": "upside breakout",
+      "expression": "close > dc_entry_high",
+      "side": "long"
+    },
+    {
+      "rule_id": "S1",
+      "description": "downside breakout",
+      "expression": "close < dc_entry_low",
+      "side": "short"
+    }
+  ],
+  "exit_rules": [
+    {
+      "rule_id": "X1",
+      "description": "opposite exit channel broken",
+      "expression": "long: close < dc_exit_low; short: close > dc_exit_high"
+    }
+  ],
+  "stop_loss": {
+    "type": "atr_multiple",
+    "value": 2.0
+  },
+  "take_profit": null,
+  "position_sizing": {
+    "method": "fixed_fraction",
+    "params": {
+      "position_fraction": 1.0
+    }
+  },
+  "max_holding_bars": null,
+  "cost_assumptions": {
+    "taker_fee_bps": 5.0,
+    "maker_fee_bps": 2.0,
+    "slippage_model": "volatility_scaled",
+    "slippage_bps": 2.0,
+    "include_funding": true,
+    "notes": "Binance USD-M regular-tier fees (0.05% taker / 0.02% maker) at time of writing; slippage 2 bps per side + 0.02 x ATR(14) bps of the last closed bar (uncalibrated assumption); real funding at actual funding timestamps."
+  },
+  "regime_constraints": {
+    "allowed_regimes": [],
+    "blocked_regimes": []
+  },
+  "invalidating_conditions": [
+    "Data quality: candle gaps or stale data on the 1h perp series (no new entries while features are null).",
+    "Cost assumptions materially worse than modelled (fees, slippage, funding) - re-run cost stress before any promotion.",
+    "Baseline: exists for comparison; not a candidate unless it survives validation on its own."
+  ],
+  "parameters": [
+    {
+      "name": "entry_bars",
+      "value": 20,
+      "rationale": "Turtle System 1 20-period entry channel (applied to 1h bars); conventional default, not optimized",
+      "research_ref": null
+    },
+    {
+      "name": "exit_bars",
+      "value": 10,
+      "rationale": "Turtle System 1 10-period exit channel; conventional default, not optimized",
+      "research_ref": null
+    },
+    {
+      "name": "atr_stop_mult",
+      "value": 2.0,
+      "rationale": "Turtle 2N stop; conventional default, not optimized",
+      "research_ref": null
+    },
+    {
+      "name": "position_fraction",
+      "value": 1.0,
+      "rationale": "baseline sizing: 1x equity notional, no leverage",
+      "research_ref": null
+    },
+    {
+      "name": "allow_short",
+      "value": true,
+      "rationale": "symmetric baseline on a perpetual",
+      "research_ref": null
+    }
+  ],
+  "code_ref": {
+    "module": "quantlab.strategy.library",
+    "entrypoint": "DonchianBreakout",
+    "code_commit": null
+  },
+  "research_finding_ids": [],
+  "parent_version": null,
+  "change_reason": null
+}

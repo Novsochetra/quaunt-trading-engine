@@ -69,6 +69,19 @@ class LeakageCheck(BaseModel):
     details: str | None
 
 
+class GatePolicy(BaseModel):
+    """
+    Versioned gate policy whose thresholds produced the decision. Optional for backward compatibility.
+    """
+
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    policy_id: Annotated[str, Field(min_length=1)]
+    version: Annotated[int, Field(ge=1)]
+    content_hash: Annotated[str, Field(pattern="^[0-9a-f]{64}$")]
+
+
 class ValidationReport(BaseModel):
     """
     Engine 06 output. Independent validation outcome for one strategy version.
@@ -106,3 +119,9 @@ class ValidationReport(BaseModel):
     validated_code_commit: str | None
     random_seed: int | None
     provenance: common_schema.Provenance
+    gate_policy: Annotated[
+        GatePolicy | None,
+        Field(
+            description="Versioned gate policy whose thresholds produced the decision. Optional for backward compatibility."
+        ),
+    ] = None

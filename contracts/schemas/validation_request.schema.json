@@ -73,6 +73,11 @@
             "embargo_bars": {
               "type": "integer",
               "minimum": 0
+            },
+            "anchored": {
+              "type": "boolean",
+              "default": false,
+              "description": "Anchored (expanding) train windows instead of rolling ones. Optional; default false."
             }
           }
         },
@@ -93,6 +98,20 @@
     },
     "provenance": {
       "$ref": "common.schema.json#/$defs/Provenance"
+    },
+    "random_seed": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "description": "Seed for every resampling step (bootstrap, perturbation). Optional; null = validator default."
+    },
+    "candidate_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "StrategyCandidate (Engine 05) that triggered the request; its parameter_trials feed multiple-testing corrections. Optional."
     }
   }
 }

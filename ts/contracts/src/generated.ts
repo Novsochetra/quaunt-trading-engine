@@ -1336,6 +1336,14 @@ export interface ValidationReport {
   validated_code_commit: string | null;
   random_seed: number | null;
   provenance: Provenance;
+  /**
+   * Versioned gate policy whose thresholds produced the decision. Optional for backward compatibility.
+   */
+  gate_policy?: {
+    policy_id: string;
+    version: number;
+    content_hash: Sha256;
+  } | null;
 }
 
 /**
@@ -1357,10 +1365,22 @@ export interface ValidationRequest {
     test_bars: number;
     step_bars: number;
     embargo_bars: number;
+    /**
+     * Anchored (expanding) train windows instead of rolling ones. Optional; default false.
+     */
+    anchored?: boolean;
   } | null;
   cost_stress_multipliers: number[];
   requested_by: Actor;
   provenance: Provenance;
+  /**
+   * Seed for every resampling step (bootstrap, perturbation). Optional; null = validator default.
+   */
+  random_seed?: number | null;
+  /**
+   * StrategyCandidate (Engine 05) that triggered the request; its parameter_trials feed multiple-testing corrections. Optional.
+   */
+  candidate_id?: string | null;
 }
 
 export const CONTRACT_TITLES = [

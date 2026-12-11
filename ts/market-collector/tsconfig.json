@@ -1,0 +1,10 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "rootDir": "..",
+    "types": ["node"],
+    "paths": { "@quantlab/contracts": ["../contracts/src/index.ts"] }
+  },
+  "include": ["src", "test", "vitest.config.ts"]
+}

@@ -34,6 +34,12 @@ importers:
         specifier: ^15.0.0
         version: 15.0.4
 
+  ts/market-collector:
+    dependencies:
+      '@quantlab/contracts':
+        specifier: workspace:*
+        version: link:../contracts
+
 packages:
 
   '@apidevtools/json-schema-ref-parser@11.9.3':

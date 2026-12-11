@@ -1,0 +1,6 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.6.10/schema.json",
+  "root": false,
+  "extends": "//",
+  "files": { "includes": ["**", "!!dist", "!!node_modules", "!!test/fixtures"] }
+}

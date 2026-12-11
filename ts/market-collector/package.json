@@ -1,0 +1,17 @@
+{
+  "name": "@quantlab/market-collector",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Engine 01 live Binance market-data collector: raw JSONL with receive timestamps, order book sync, health.",
+  "main": "dist/main.js",
+  "scripts": {
+    "build": "pnpm --filter @quantlab/contracts build && tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "start": "pnpm run build && NODE_USE_ENV_PROXY=1 node --disable-warning=UNDICI-EHPA dist/main.js"
+  },
+  "dependencies": {
+    "@quantlab/contracts": "workspace:*"
+  }
+}

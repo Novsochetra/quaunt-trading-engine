@@ -1,0 +1,8 @@
+{
+  "ws_url": "wss://data-stream.binance.vision/stream?streams=btcusdt@kline_1m/btcusdt@kline_1h/btcusdt@kline_4h/btcusdt@aggTrade/btcusdt@depth@100ms",
+  "rest_url": "https://data-api.binance.vision/api/v3/depth?symbol=BTCUSDT&limit=100",
+  "started_at": "2026-12-11T10:01:59.498Z",
+  "snapshot_requested_at": "2026-12-11T10:02:00.888Z",
+  "finished_at": "2026-12-11T10:03:00.097Z",
+  "kept_messages": 49
+}

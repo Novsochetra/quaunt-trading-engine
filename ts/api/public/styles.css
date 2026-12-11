@@ -332,6 +332,14 @@ ul.flags {
   font-weight: 600;
   text-transform: capitalize;
 }
+.regime-role {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.regime-alt .regime-label {
+  font-size: 16px;
+}
 
 /* forms, buttons, dialog */
 form.filters {

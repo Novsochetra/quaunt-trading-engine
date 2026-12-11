@@ -247,7 +247,12 @@ def test_paper_permission_cannot_place_live_orders(reference_run: ReferenceRun) 
         # a "live" order for a paper request/session is impossible: the insert trigger finds no
         # live permission (and the composite (id, mode) foreign keys would refuse it as well)
         with (
-            pytest.raises(psycopg.errors.RaiseException, match="no valid live TradingPermission"),
+            # trigger wording since migration 0702 (reduce-only wind-down): still a refusal for
+            # want of a valid live permission
+            pytest.raises(
+                psycopg.errors.RaiseException,
+                match=r"no valid \(or, for reduce-only, no granted\) live TradingPermission",
+            ),
             conn.transaction(),
         ):
             journal.insert_order(

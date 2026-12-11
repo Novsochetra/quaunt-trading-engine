@@ -150,6 +150,22 @@ async function seed(rw: TestDb["rw"]) {
     );
     await fx.publish(rw, "MarketRegime", { ...fx.regime(`rg_${i}`, ts), regime_label: label, trend_state: trend }, ts);
   }
+  // An alternative (research) model classified more recently than the default rules model: the
+  // API must still list the default model first and label the HMM as an alternative.
+  await rw.query(
+    `INSERT INTO regime_models (model_id, model_version, model_type, params, params_hash, feature_refs)
+    VALUES ('regime_hmm', '1.0.0', 'hmm', '{}', $1, '[]')`,
+    [H],
+  );
+  await rw.query(
+    `INSERT INTO regime_observations (instrument_id, timeframe, model_id, model_version, feature_timestamp, open_time,
+       regime_id, regime_label, raw_label, trend_state, volatility_state, momentum_state, liquidity_state,
+       derivatives_status, confidence, confidence_calibrated, in_warmup, features, content_hash, run_id, classified_at)
+     VALUES ('binance:spot:BTCUSDT', '1h', 'regime_hmm', '1.0.0', '2026-01-01T04:00:00Z', '2026-01-01T03:00:00Z',
+       'rg_hmm_0', 'bearish_high_vol', 'bearish_high_vol', 'bearish', 'high', 'negative', 'healthy', 'unavailable',
+       0.7, false, false, '{}', $1, 'run_hmm', '2026-01-01T04:00:00Z')`,
+    [H],
+  );
   await rw.query(`INSERT INTO regime_transitions (instrument_id, timeframe, model_id, model_version, transition_time,
       from_label, to_label, previous_started_at, previous_dwell_bars, gap_bars, run_id)
     VALUES ('binance:spot:BTCUSDT', '1h', 'regime_rules', '1.0.0', '2026-01-01T03:00:00Z', 'bullish_low_vol',
@@ -412,8 +428,19 @@ describe("domain endpoints", () => {
   it("regimes latest and history", async () => {
     const latest = await get("/regimes/latest");
     expect(latest.body.source).toBe("regime_observations");
-    expect(latest.body.items[0]).toMatchObject({ regime_id: "rg_2", regime_label: "sideways_low_vol" });
+    expect(latest.body.default_model_id).toBe("regime_rules");
+    // default model first even though the alternative HMM row is newer
+    expect(latest.body.items[0]).toMatchObject({
+      regime_id: "rg_2",
+      regime_label: "sideways_low_vol",
+      model_id: "regime_rules",
+      model_role: "default",
+    });
     expect(latest.body.items[0].validation.valid).toBe(true);
+    expect(latest.body.items[1]).toMatchObject({ model_id: "regime_hmm", model_role: "alternative" });
+    expect(latest.body.items[1].contract).toBeNull();
+    const hmmOnly = await get("/regimes/latest?model_id=regime_hmm");
+    expect(hmmOnly.body.items.map((r: { model_role: string }) => r.model_role)).toEqual(["alternative"]);
     const hist = await get("/regimes/history");
     expect(hist.body.series).toMatchObject({ instrument_id: "binance:spot:BTCUSDT", model_id: "regime_rules" });
     expect(hist.body.observations.map((o: { regime_id: string }) => o.regime_id)).toEqual(["rg_0", "rg_1", "rg_2"]);

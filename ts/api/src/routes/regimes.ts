@@ -5,6 +5,13 @@ import { latestPerGroup, Params } from "../contracts.js";
 import { badRequest, enumSchema, idSchema, parseTs, querySchema, timestampSchema } from "../http.js";
 
 const TIMEFRAMES = ["1m", "5m", "15m", "1h", "4h", "1d"] as const;
+/**
+ * Engine 04's default model (docs/engines/engine04_market_regime.md §5.1): the rule baseline. Other
+ * stored models (k-means, GMM, HMM) are research alternatives and are always listed after it.
+ */
+export const DEFAULT_REGIME_MODEL = "regime_rules";
+type ModelRole = "default" | "alternative";
+const roleOf = (modelId: unknown): ModelRole => (modelId === DEFAULT_REGIME_MODEL ? "default" : "alternative");
 const OBS_COLS = `instrument_id, timeframe, model_id, model_version, feature_timestamp, open_time, regime_id,
   regime_label, raw_label, trend_state, volatility_state, momentum_state, liquidity_state, funding_rate_zscore,
   open_interest_change_pct, derivatives_status, confidence, confidence_calibrated, in_warmup, classified_at, run_id`;
@@ -43,18 +50,26 @@ export function regimeRoutes(app: FastifyInstance, ctx: Ctx) {
          FROM regime_observations WHERE ${seriesWhere(q, req.query).join(" AND ")}
          ORDER BY instrument_id, timeframe, model_id, model_version, feature_timestamp DESC
        ) o LEFT JOIN contract_records cr ON cr.contract_type = 'MarketRegime' AND cr.record_key = o.regime_id
-       ORDER BY o.feature_timestamp DESC LIMIT 50`,
+       ORDER BY (o.model_id = ${q.p(DEFAULT_REGIME_MODEL)}) DESC, o.feature_timestamp DESC,
+                o.instrument_id, o.timeframe, o.model_id, o.model_version
+       LIMIT 50`,
       q.values,
     );
     if (rows.length > 0) {
       return {
         source: "regime_observations",
+        default_model_id: DEFAULT_REGIME_MODEL,
         items: rows.map(({ contract_payload, ...r }) => {
           const chk =
             contract_payload === null
               ? { payload: null, validation: null }
               : contracts.check("MarketRegime", r.regime_id, contract_payload);
-          return { ...r, contract: chk.payload, validation: chk.validation };
+          return {
+            ...r,
+            model_role: roleOf((r as { model_id?: unknown }).model_id),
+            contract: chk.payload,
+            validation: chk.validation,
+          };
         }),
       };
     }
@@ -68,7 +83,14 @@ export function regimeRoutes(app: FastifyInstance, ctx: Ctx) {
       50,
       (p) => (req.query.timeframe ? [`payload->>'timeframe' = ${p.p(req.query.timeframe)}`] : []),
     );
-    return { source: "contract_records", items: recs };
+    const modelOf = (r: { payload: unknown }) =>
+      (r.payload as { model?: { model_id?: unknown } } | null)?.model?.model_id ?? null;
+    const items = recs
+      .map((r, i) => ({ r, i, role: roleOf(modelOf(r)) }))
+      // default model first, otherwise keep the newest-first order (stable)
+      .sort((a, b) => Number(b.role === "default") - Number(a.role === "default") || a.i - b.i)
+      .map(({ r, role }) => ({ ...r, model_role: role }));
+    return { source: "contract_records", default_model_id: DEFAULT_REGIME_MODEL, items };
   });
 
   app.get<{ Querystring: SeriesFilter & { from?: string; to?: string; limit: number } }>(
@@ -86,12 +108,14 @@ export function regimeRoutes(app: FastifyInstance, ctx: Ctx) {
       const from = parseTs("from", f.from);
       const to = parseTs("to", f.to);
       if (from && to && Date.parse(to) <= Date.parse(from)) throw badRequest("to must be after from");
-      // Resolve one series: the filters given, completed by the most recently classified series.
+      // Resolve one series: the filters given, completed by the default model's most recently
+      // classified series (an alternative model only when no default-model series matches).
       const q0 = new Params();
       const series = (
         await db.query<{ instrument_id: string; timeframe: string; model_id: string; model_version: string }>(
           `SELECT instrument_id, timeframe, model_id, model_version FROM regime_observations
-           WHERE ${seriesWhere(q0, f).join(" AND ")} ORDER BY feature_timestamp DESC, classified_at DESC LIMIT 1`,
+           WHERE ${seriesWhere(q0, f).join(" AND ")}
+           ORDER BY (model_id = ${q0.p(DEFAULT_REGIME_MODEL)}) DESC, feature_timestamp DESC, classified_at DESC LIMIT 1`,
           q0.values,
         )
       )[0];

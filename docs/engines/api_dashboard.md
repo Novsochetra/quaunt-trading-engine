@@ -68,8 +68,8 @@ noted).
 | `GET /news/events` | `as_of`, `verification_status`, `category`, `articles` (0..50), `limit`, `before` | `news_events`, `event_verifications`, `news_articles`, `news_article_revisions` (point in time) |
 | `GET /news/calendar` | `from`, `to` (≤400 days), `as_of`, `importance`, `category` | `economic_calendar_events` (latest version known at `as_of`) |
 | `GET /research/questions` / `hypotheses` / `experiments` / `findings` | status / conclusion / id filters, `limit`, `before` | Engine 03 tables (rejected and inconclusive findings included) |
-| `GET /regimes/latest` | `instrument_id`, `timeframe`, `model_id`, `model_version` | `regime_observations` + MarketRegime contract (fallback: contract records) |
-| `GET /regimes/history` | series filters, `model_id`, `from`, `to`, `limit` (≤10000) | observations, transitions, per-label stats |
+| `GET /regimes/latest` | `instrument_id`, `timeframe`, `model_id`, `model_version` | `regime_observations` + MarketRegime contract (fallback: contract records). Engine 04's default model `regime_rules` is always listed first (`default_model_id`, per-item `model_role` = `default` / `alternative`); the dashboard labels other models as alternative research models |
+| `GET /regimes/history` | series filters, `model_id`, `from`, `to`, `limit` (≤10000) | observations, transitions, per-label stats; without `model_id` the default model's series is chosen |
 | `GET /strategies` | `stage`, `family`, `limit` | latest StrategySpecification per strategy |
 | `GET /strategies/:id/versions` | - | versions, candidates, backtest requests/runs, rejections, validation reports, approvals, permissions |
 | `GET /strategies/candidates`, `/strategies/backtests` | `strategy_id`, status/purpose filters | contracts / Engine 05 `backtest_runs` |

@@ -388,9 +388,20 @@ function snapshotTiles(snaps) {
   });
 }
 
+/** Engine 04's default model is primary; every other model is labelled as an alternative. */
+function regimeModelRole(r, c) {
+  if (r.model_role) return r.model_role;
+  const id = r.model_id ?? c.model?.model_id;
+  return id === "regime_rules" ? "default" : "alternative";
+}
+
 function regimeCurrent(res) {
   if (res.items.length === 0) return [empty("No regime classification exists yet (run `quantlab regime classify`).")];
-  return res.items.slice(0, 4).map((r) => {
+  // The API lists the default model first; keep that order defensively for older responses.
+  const items = res.items
+    .map((r, i) => ({ r, i, role: regimeModelRole(r, r.payload ?? r.contract ?? r) }))
+    .sort((a, b) => Number(b.role === "default") - Number(a.role === "default") || a.i - b.i);
+  return items.slice(0, 4).map(({ r, role }) => {
     const c = r.payload ?? r.contract ?? r;
     const label = r.regime_label ?? c.regime_label;
     const conf = r.confidence ?? c.confidence;
@@ -404,7 +415,14 @@ function regimeCurrent(res) {
     const inst = r.instrument_id ?? instrumentText(c.instrument);
     return h(
       "div",
-      { class: "regime" },
+      { class: role === "default" ? "regime" : "regime regime-alt" },
+      h(
+        "div",
+        { class: "regime-role muted" },
+        role === "default"
+          ? "Default model (rule baseline)"
+          : "Alternative model (research comparison, not the default)",
+      ),
       h("div", { class: "regime-label" }, humanize(label)),
       kv([
         ["Series", `${inst} ${tf}`],

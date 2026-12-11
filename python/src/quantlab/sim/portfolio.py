@@ -27,6 +27,23 @@ from quantlab.sim.fills import Fill
 from quantlab.sim.instrument import ZERO
 
 EXIT_REASON_BY_PURPOSE = {"stop_loss": "stop_loss", "take_profit": "take_profit"}
+# Smallest booked amount (quote currency). A fill split across two trades (a reversal) shares its
+# fee pro rata: the closing share is rounded to this quantum and the opening part takes the exact
+# remainder, so the parts sum to the fill's fee; slippage is split the same way, its closing share
+# being |price - reference| * qty exactly. Funding payments are rounded to it too. Unrounded, such
+# figures (a 1/3 fee share, a 1e-38 funding rate) carry more digits than the 28-digit Decimal
+# context adds exactly and broke gross == net + fees + slippage + funding by ~1e-29.
+ACCOUNTING_QUANTUM = Decimal("1e-18")
+_QUANTUM_EXP = -18
+
+
+def _book(amount: Decimal) -> Decimal:
+    """``amount`` rounded to :data:`ACCOUNTING_QUANTUM` (only touches finer amounts, so a large
+    value never overflows the context's precision)."""
+    exp = amount.as_tuple().exponent
+    if isinstance(exp, int) and exp < _QUANTUM_EXP:
+        return amount.quantize(ACCOUNTING_QUANTUM)
+    return amount
 
 
 @dataclass(frozen=True)
@@ -119,7 +136,7 @@ class Portfolio:
 
     # ---- mutations --------------------------------------------------------------------
     def apply_funding(self, price: Decimal, rate: Decimal) -> Decimal:
-        payment = self.costs.funding_payment(self.position, price, rate)
+        payment = _book(self.costs.funding_payment(self.position, price, rate))
         if payment:
             self.cash -= payment
             self.funding_paid += payment
@@ -137,30 +154,44 @@ class Portfolio:
         self.traded_notional += fill.notional
         closed: list[TradeRecord] = []
         remaining = fill.qty
+        fee_left, slip_left = fill.fee, fill.slippage_cost
+
+        def costs(qty: Decimal) -> tuple[Decimal, Decimal]:
+            nonlocal fee_left, slip_left
+            if qty == remaining:  # last part of the fill: the exact remainder
+                fee, slip = fee_left, slip_left
+            else:
+                fee = _book(fill.fee * qty / fill.qty)
+                slip = abs(fill.price - fill.reference_price) * qty  # == slippage_cost pro rata
+            fee_left -= fee
+            slip_left -= slip
+            return fee, slip
+
         while remaining > 0:
             direction = 1 if fill.side == "buy" else -1
             if self.position == 0:
                 self._open = _OpenTrade(direction, fill.time, meta=dict(meta or {}))
-                self._book_part(fill, remaining, is_entry=True)
+                self._book_part(fill, remaining, *costs(remaining), is_entry=True)
                 self.position += direction * remaining
                 remaining = ZERO
             elif (self.position > 0) == (direction > 0):
-                self._book_part(fill, remaining, is_entry=True)
+                self._book_part(fill, remaining, *costs(remaining), is_entry=True)
                 self.position += direction * remaining
                 remaining = ZERO
             else:
                 part = min(remaining, abs(self.position))
-                self._book_part(fill, part, is_entry=False)
+                self._book_part(fill, part, *costs(part), is_entry=False)
                 self.position += direction * part
                 remaining -= part
                 if self.position == 0:
                     closed.append(self._close(fill, bar_seconds))
         return closed
 
-    def _book_part(self, fill: Fill, qty: Decimal, *, is_entry: bool) -> None:
+    def _book_part(
+        self, fill: Fill, qty: Decimal, fee: Decimal, slippage: Decimal, *, is_entry: bool
+    ) -> None:
         t = self._open
         assert t is not None
-        share = qty / fill.qty
         if is_entry:
             t.entry_qty += qty
             t.entry_notional += qty * fill.price
@@ -170,8 +201,8 @@ class Portfolio:
             t.exit_qty += qty
             t.exit_notional += qty * fill.price
             t.exit_ref_notional += qty * fill.reference_price
-        t.fees += fill.fee * share
-        t.slippage += fill.slippage_cost * share
+        t.fees += fee
+        t.slippage += slippage
         if fill.signal_id and fill.signal_id not in t.signal_ids:
             t.signal_ids.append(fill.signal_id)
         if fill.order_id not in t.order_ids:

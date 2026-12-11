@@ -99,4 +99,14 @@ Status legend: `[x]` done (tests + acceptance criteria verified) · `[~]` in pro
 ## Dashboard & integration
 - [x] Read API (`docs/engines/api_dashboard.md`)
 - [x] Dashboard (8 sections)
-- [~] End-to-end pipeline test + daily pipeline + clean dev-DB rebuild (in progress)
+- [x] End-to-end pipeline test + daily pipeline + clean dev-DB rebuild
+  Evidence: `python/tests/integration/test_end_to_end.py` (8 tests, isolated DB), `scripts/daily_pipeline.sh` (real run: 65 s, exit 0), `scripts/rebuild_dev_db.sh` (needs `CONFIRM_REBUILD=yes`), runbook `docs/operations.md`. Integration found and fixed: Decimal fee/funding attribution rounding in `sim/portfolio.py` (regression tests added); dashboard now shows the default regime model (rules) first.
+- [x] Full gate `scripts/check.sh`: contracts drift, biome, tsc, TS tests 4/35/61, ruff, ruff format, mypy strict, pytest 892 passed / 1 skipped (network opt-in)
+
+## Known limitations / remaining work
+- Real Claude call not yet exercised: `ANTHROPIC_API_KEY` was added to the environment after this session's container started. In a new session: `cd python && uv run quantlab ai brief --date <day> --provider anthropic`. Without a key the AI layer uses the deterministic offline provider and the daily brief step is skipped.
+- Binance USD-M REST/WS blocked from this network (HTTP 451): perpetual data comes from daily archives (~1 day lag); liquidations are `unavailable`.
+- Run ids quoted in the per-engine docs refer to the dev DB before the clean rebuild; re-run the commands in `docs/operations.md` to reproduce.
+- No strategy has passed Engine 06, so no TradingPermission exists and paper trading of a real strategy is correctly refused. Live trading remains disabled and was never exercised.
+- Stale remote branch `wip/engine07-execution` could not be deleted via the proxy; delete it on GitHub.
+

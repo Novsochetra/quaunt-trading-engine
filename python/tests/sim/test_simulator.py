@@ -164,3 +164,19 @@ def test_property_identities_random_order_flow(steps: list[tuple[int, float]], r
     m = metrics_from_simulator(sim)
     assert m["bars"] == len(steps) and m["trade_count"] == len(p.trades)
     assert np.isclose(m["net_return"], float(total) / 1e6)
+
+
+@pytest.mark.parametrize(
+    ("steps", "rate"),
+    [
+        # a 3-lot buy reversing a 1-lot short: the closing third of the fee is not exact
+        ([(0, 0.0), (0, 0.0), (-1, 0.0), (3, 0.0), (0, 0.0)], 0.0),
+        # a funding rate far below any real one: the payment needs more than 28 digits
+        ([(0, 0.0)] * 6 + [(1, 0.0), (0, 0.0), (0, 0.0)], 1.175494351e-38),
+    ],
+)
+def test_identities_exact_for_split_fees_and_tiny_funding(
+    steps: list[tuple[int, float]], rate: float
+) -> None:
+    """Regression (hypothesis finds): per-trade gross == net + fees + slippage + funding exactly."""
+    test_property_identities_random_order_flow.hypothesis.inner_test(steps, rate)  # type: ignore[attr-defined]

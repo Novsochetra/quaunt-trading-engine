@@ -3,6 +3,7 @@
 // CSS. Every chart has a hover layer (crosshair or per-mark tooltip) and a table view, so no value
 // is reachable only by hovering. All labels are inserted as text nodes.
 import { clear, fmtNum, fmtUtc, h, s } from "./dom.js";
+import { setVar } from "./motion.js";
 
 const DEFAULT_W = 760;
 
@@ -67,7 +68,6 @@ function frame(W, height, label) {
     preserveAspectRatio: "xMidYMid meet",
   });
   const tip = h("div", { class: "tooltip", role: "status", "aria-live": "polite" });
-  tip.hidden = true;
   const wrap = h("div", { class: "chart" }, svg, tip);
   return { svg, tip, wrap };
 }
@@ -77,15 +77,29 @@ function svgX(W, svg, evt) {
   return ((evt.clientX - r.left) * W) / r.width;
 }
 
+/** Move an element with a CSS transform; the first move after hiding jumps, later moves glide. */
+function place(el, x, y) {
+  const wasOn = el.classList.contains("on");
+  if (!wasOn) el.classList.add("jump");
+  el.style.transform = `translate(${x}px, ${y}px)`;
+  if (!wasOn) {
+    void el.getBoundingClientRect(); // commit the jump before re-enabling the transition
+    el.classList.remove("jump");
+    el.classList.add("on");
+  }
+}
+
+function hideTip(tip) {
+  tip.classList.remove("on");
+}
+
 function showTip(W, tip, wrap, svg, xSvg, rows) {
   clear(tip);
   for (const row of rows) tip.appendChild(row);
-  tip.hidden = false;
   const r = svg.getBoundingClientRect();
   const px = (xSvg * r.width) / W;
-  const left = px > r.width * 0.6 ? px - tip.offsetWidth - 12 : px + 12;
-  tip.style.left = `${Math.max(0, left)}px`;
-  tip.style.top = "8px";
+  const left = px > r.width * 0.6 ? px - tip.offsetWidth - 14 : px + 14;
+  place(tip, Math.max(0, left), 8);
   void wrap;
 }
 
@@ -190,14 +204,21 @@ export function lineChart({ points, label, fmt = compact, height = 220, width = 
     d += `${pen ? "L" : "M"}${x(p.t).toFixed(1)},${y(p.v).toFixed(1)}`;
     pen = true;
   }
-  svg.appendChild(s("path", { d, class: "line stroke-s1" }));
+  // soft area under each continuous run (fades in after the line has drawn)
+  const base = (height - M.bottom).toFixed(1);
+  const area = d.replace(/M([\d.-]+),([\d.-]+)((?:L[\d.-]+,[\d.-]+)*)/g, (_m, x0, y0, rest) => {
+    const lastX = rest ? rest.slice(rest.lastIndexOf("L") + 1).split(",")[0] : x0;
+    return `M${x0},${base}L${x0},${y0}${rest}L${lastX},${base}Z`;
+  });
+  svg.appendChild(s("path", { d: area, class: "area" }));
+  svg.appendChild(s("path", { d, class: "line draw stroke-s1", pathLength: 1 }));
   const last = [...pts].reverse().find((p) => p.v !== null && Number.isFinite(p.v));
   if (last) {
-    svg.appendChild(s("circle", { cx: x(last.t), cy: y(last.v), r: 4, class: "dot fill-s1" }));
+    svg.appendChild(s("circle", { cx: x(last.t), cy: y(last.v), r: 4, class: "dot end fill-s1" }));
     svg.appendChild(s("text", { x: x(last.t) + 8, y: y(last.v) + 4, class: "end-label" }, fmt(last.v)));
   }
-  const cross = s("line", { y1: M.top, y2: height - M.bottom, class: "crosshair", visibility: "hidden" });
-  const hover = s("circle", { r: 4, class: "dot fill-s1", visibility: "hidden" });
+  const cross = s("line", { x1: 0, x2: 0, y1: M.top, y2: height - M.bottom, class: "crosshair" });
+  const hover = s("circle", { cx: 0, cy: 0, r: 4, class: "dot hover-dot fill-s1" });
   svg.append(cross, hover);
   const hit = s("rect", { x: M.left, y: 0, width: W - M.left - M.right, height, class: "hit", tabindex: 0 });
   svg.appendChild(hit);
@@ -207,23 +228,18 @@ export function lineChart({ points, label, fmt = compact, height = 220, width = 
     return best;
   };
   const show = (p) => {
-    cross.setAttribute("x1", x(p.t));
-    cross.setAttribute("x2", x(p.t));
-    cross.setAttribute("visibility", "visible");
-    if (p.v !== null && Number.isFinite(p.v)) {
-      hover.setAttribute("cx", x(p.t));
-      hover.setAttribute("cy", y(p.v));
-      hover.setAttribute("visibility", "visible");
-    }
+    place(cross, x(p.t), 0);
+    if (p.v !== null && Number.isFinite(p.v)) place(hover, x(p.t), y(p.v));
+    else hover.classList.remove("on");
     showTip(W, tip, wrap, svg, x(p.t), [
       tipRow(p.v === null ? "unavailable" : fmt(p.v), label, "line-key"),
       h("div", { class: "muted" }, fmtUtc(new Date(p.t).toISOString())),
     ]);
   };
   const hide = () => {
-    cross.setAttribute("visibility", "hidden");
-    hover.setAttribute("visibility", "hidden");
-    tip.hidden = true;
+    cross.classList.remove("on");
+    hover.classList.remove("on");
+    hideTip(tip);
   };
   hit.addEventListener("pointermove", (e) => show(at(svgX(W, svg, e))));
   hit.addEventListener("pointerleave", hide);
@@ -257,7 +273,8 @@ export function rangeChart({ rows, label, width = DEFAULT_W }) {
     svg.appendChild(s("text", { x: left - 10, y: cy + 4, class: "row-label", "text-anchor": "end" }, r.label));
     const bx = x(r.start);
     const bw = Math.max(x(r.end) - bx, 3);
-    const bar = s("rect", { x: bx, y: cy - 6, width: bw, height: 12, rx: 4, class: "bar fill-s1", tabindex: 0 });
+    const bar = s("rect", { x: bx, y: cy - 5, width: bw, height: 10, class: "bar grow-x fill-s1", tabindex: 0 });
+    setVar(bar, "--i", i);
     const hit = s("rect", { x: left, y: cy - rowH / 2, width: W - left, height: rowH, class: "hit" });
     const show = () =>
       showTip(W, tip, wrap, svg, bx + bw / 2, [
@@ -267,12 +284,12 @@ export function rangeChart({ rows, label, width = DEFAULT_W }) {
     for (const el of [bar, hit]) {
       el.addEventListener("pointermove", show);
       el.addEventListener("pointerleave", () => {
-        tip.hidden = true;
+        hideTip(tip);
       });
     }
     bar.addEventListener("focus", show);
     bar.addEventListener("blur", () => {
-      tip.hidden = true;
+      hideTip(tip);
     });
     svg.append(hit, bar);
   });
@@ -294,15 +311,13 @@ export function barChart({ rows, label, fmt = (v) => fmtNum(v, 0), width = DEFAU
     const cy = M.top + i * rowH + rowH / 2;
     const bw = Math.max(x(r.value), 2);
     svg.appendChild(s("text", { x: left - 10, y: cy + 4, class: "row-label", "text-anchor": "end" }, r.label));
-    // 4px rounded data end, square at the baseline: a rounded rect plus a square cap over its left corners.
-    const bar = s(
-      "g",
-      { class: "fill-s1 bar", tabindex: 0 },
-      s("rect", { x: left, y: cy - 8, width: bw, height: 16, rx: Math.min(4, bw / 2) }),
-      s("rect", { x: left, y: cy - 8, width: Math.min(4, bw), height: 16 }),
-    );
+    // Sharp bar anchored to the baseline; it grows in from the axis, then its value label fades in.
+    const bar = s("rect", { x: left, y: cy - 7, width: bw, height: 14, class: "fill-s1 bar grow-x", tabindex: 0 });
+    setVar(bar, "--i", i);
     svg.appendChild(bar);
-    svg.appendChild(s("text", { x: left + bw + 6, y: cy + 4, class: "end-label" }, fmt(r.value)));
+    const value = s("text", { x: left + bw + 6, y: cy + 4, class: "end-label reveal" }, fmt(r.value));
+    setVar(value, "--i", i);
+    svg.appendChild(value);
     const show = () =>
       showTip(W, tip, wrap, svg, left + bw, [
         tipRow(fmt(r.value), r.label),
@@ -310,11 +325,11 @@ export function barChart({ rows, label, fmt = (v) => fmtNum(v, 0), width = DEFAU
       ]);
     bar.addEventListener("pointermove", show);
     bar.addEventListener("pointerleave", () => {
-      tip.hidden = true;
+      hideTip(tip);
     });
     bar.addEventListener("focus", show);
     bar.addEventListener("blur", () => {
-      tip.hidden = true;
+      hideTip(tip);
     });
   });
   return wrap;
@@ -343,6 +358,9 @@ export function stackedColumns({ buckets, keys, label, height = 200, width = DEF
     if (i % every === 0)
       svg.appendChild(s("text", { x: cx, y: base + 17, class: "tick", "text-anchor": "middle" }, b.label));
     let acc = 0;
+    const col = s("g", { class: "grow-y" });
+    setVar(col, "--i", i);
+    svg.appendChild(col);
     const present = keys.filter((k) => (b.values[k.key] ?? 0) > 0);
     present.forEach((k, j) => {
       const v = b.values[k.key];
@@ -350,21 +368,7 @@ export function stackedColumns({ buckets, keys, label, height = 200, width = DEF
       const yBot = y(acc);
       const gap = j > 0 ? 2 : 0; // 2px surface gap between stacked segments
       const hgt = Math.max(yBot - yTop - gap, 1);
-      const isTop = j === present.length - 1;
-      const seg = isTop
-        ? s(
-            "g",
-            { class: k.cls },
-            s("rect", { x: cx - bw / 2, y: yTop, width: bw, height: hgt, rx: Math.min(4, hgt / 2) }),
-            s("rect", {
-              x: cx - bw / 2,
-              y: yTop + Math.min(4, hgt / 2),
-              width: bw,
-              height: Math.max(hgt - Math.min(4, hgt / 2), 0),
-            }),
-          )
-        : s("rect", { x: cx - bw / 2, y: yTop, width: bw, height: hgt, class: k.cls });
-      svg.appendChild(seg);
+      col.appendChild(s("rect", { x: cx - bw / 2, y: yTop, width: bw, height: hgt, class: k.cls }));
       acc += v;
     });
     const hit = s("rect", { x: cx - band / 2, y: M.top, width: band, height: base - M.top, class: "hit", tabindex: 0 });
@@ -375,11 +379,11 @@ export function stackedColumns({ buckets, keys, label, height = 200, width = DEF
       ]);
     hit.addEventListener("pointermove", show);
     hit.addEventListener("pointerleave", () => {
-      tip.hidden = true;
+      hideTip(tip);
     });
     hit.addEventListener("focus", show);
     hit.addEventListener("blur", () => {
-      tip.hidden = true;
+      hideTip(tip);
     });
     svg.appendChild(hit);
   });
@@ -406,6 +410,7 @@ export function regimeStrips({ observations, trendClass, volClass, label, width 
     { name: "Trend", key: "trend_state", cls: trendClass, y: M.top },
     { name: "Volatility", key: "volatility_state", cls: volClass, y: M.top + rowH + 6 },
   ];
+  const strips = s("g", { class: "wipe" });
   for (const row of rows) {
     svg.appendChild(
       s("text", { x: M.left - 8, y: row.y + rowH / 2 + 4, class: "row-label", "text-anchor": "end" }, row.name),
@@ -417,7 +422,7 @@ export function regimeStrips({ observations, trendClass, volClass, label, width 
       const xe = i < pts.length ? x(pts[i].t) : x(t1 + step);
       const w = xe - xs;
       const gap = Math.min(2, w * 0.25);
-      svg.appendChild(
+      strips.appendChild(
         s("rect", {
           x: xs,
           y: row.y,
@@ -429,13 +434,14 @@ export function regimeStrips({ observations, trendClass, volClass, label, width 
       start = i;
     }
   }
+  svg.appendChild(strips);
   const base = height - M.bottom;
   svg.appendChild(s("line", { x1: M.left, x2: W - M.right, y1: base, y2: base, class: "axis" }));
   timeTicks(t0, t1 + step, 4).forEach((t, i, all) => {
     const anchor = i === 0 ? "start" : i === all.length - 1 ? "end" : "middle";
     svg.appendChild(s("text", { x: x(t), y: base + 17, class: "tick", "text-anchor": anchor }, timeLabel(t, t1 - t0)));
   });
-  const cross = s("line", { y1: M.top - 2, y2: base, class: "crosshair", visibility: "hidden" });
+  const cross = s("line", { x1: 0, x2: 0, y1: M.top - 2, y2: base, class: "crosshair" });
   const hit = s("rect", { x: M.left, y: 0, width: W - M.left - M.right, height: base, class: "hit", tabindex: 0 });
   svg.append(cross, hit);
   const show = (xs) => {
@@ -444,9 +450,7 @@ export function regimeStrips({ observations, trendClass, volClass, label, width 
       Math.min(pts.length - 1, Math.floor(((xs - M.left) / (W - M.left - M.right)) * pts.length)),
     );
     const o = pts[idx];
-    cross.setAttribute("x1", x(o.t));
-    cross.setAttribute("x2", x(o.t));
-    cross.setAttribute("visibility", "visible");
+    place(cross, x(o.t), 0);
     showTip(W, tip, wrap, svg, x(o.t), [
       h("div", {}, h("strong", {}, o.regime_label.replaceAll("_", " "))),
       h(
@@ -464,12 +468,12 @@ export function regimeStrips({ observations, trendClass, volClass, label, width 
   };
   hit.addEventListener("pointermove", (e) => show(svgX(W, svg, e)));
   hit.addEventListener("pointerleave", () => {
-    cross.setAttribute("visibility", "hidden");
-    tip.hidden = true;
+    cross.classList.remove("on");
+    hideTip(tip);
   });
   hit.addEventListener("focus", () => show(W - M.right - 1));
   hit.addEventListener("blur", () => {
-    tip.hidden = true;
+    hideTip(tip);
   });
   return wrap;
 }

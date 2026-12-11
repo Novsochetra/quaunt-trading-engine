@@ -2,6 +2,7 @@
 // nodes via dom.js; the only action is engaging the kill switch (with confirmation).
 import { barChart, legend, lineChart, rangeChart, regimeStrips, stackedColumns, tableView, widthOf } from "./charts.js";
 import { clear, extLink, fmtAge, fmtDate, fmtDecimal, fmtMetric, fmtNum, fmtPct, fmtUtc, h, humanize } from "./dom.js";
+import { fadeIn, leave, reducedMotion, settle, setVar, swapContent } from "./motion.js";
 
 // ------------------------------------------------------------------ data access
 class ApiFailure extends Error {
@@ -103,6 +104,24 @@ function badge(value, kind = statusKind(value)) {
   );
 }
 
+/** Signed quote amount with a subtle up/down accent; the sign and arrow carry the meaning too. */
+function signed(v, digits = 2) {
+  const n = typeof v === "number" ? v : Number(v);
+  if (v === null || v === undefined || v === "" || !Number.isFinite(n)) return "—";
+  const cls = n > 0 ? "sig-pos" : n < 0 ? "sig-neg" : "sig-flat";
+  const arrow = n > 0 ? "▲ " : n < 0 ? "▼ " : "";
+  return h("span", { class: cls }, arrow, n > 0 ? "+" : "", fmtNum(n, digits));
+}
+
+/** Direction / side with an accent and an arrow (long, buy = up; short, sell = down). */
+function sideText(v) {
+  const t = String(v ?? "—");
+  const up = /^(long|buy|up|bullish|positive)$/i.test(t);
+  const down = /^(short|sell|down|bearish|negative)$/i.test(t);
+  if (!up && !down) return humanize(t);
+  return h("span", { class: up ? "sig-pos" : "sig-neg" }, up ? "▲ " : "▼ ", humanize(t));
+}
+
 const empty = (msg) => h("p", { class: "empty" }, h("strong", {}, "No data yet. "), msg);
 
 function table(columns, rows, opts = {}) {
@@ -167,7 +186,12 @@ const instrumentText = (i) => (i ? `${i.symbol} ${i.market_type}` : "—");
 
 /** A card whose body loads asynchronously; failures are shown in the card, never break the page. */
 function card(title, source, loader, opts = {}) {
-  const body = h("div", { class: "card-body" }, h("p", { class: "muted" }, "Loading…"));
+  const body = h(
+    "div",
+    { class: "card-body", "aria-busy": "true" },
+    h("div", { class: "skeleton", "aria-hidden": "true" }, h("span"), h("span"), h("span")),
+    h("span", { class: "sr-only" }, "Loading…"),
+  );
   const el = h(
     "section",
     { class: `card${opts.wide ? " wide" : ""}` },
@@ -177,14 +201,14 @@ function card(title, source, loader, opts = {}) {
   Promise.resolve()
     .then(() => loader(body))
     .then((nodes) => {
-      clear(body);
-      for (const n of [nodes].flat()) if (n) body.appendChild(n);
+      swapContent(body, [nodes].flat());
+      body.removeAttribute("aria-busy");
     })
     .catch((err) => {
-      clear(body);
-      body.appendChild(
+      swapContent(body, [
         h("p", { class: "error" }, badge("failed", "critical"), ` Could not load ${source ?? title}: ${err.message}`),
-      );
+      ]);
+      body.removeAttribute("aria-busy");
     });
   return el;
 }
@@ -199,16 +223,36 @@ function validationNote(items) {
 const payloads = (res) => res.items.filter((r) => r.payload).map((r) => r.payload);
 
 // ------------------------------------------------------------------ kill switch (header + card)
+let lastKillState = null;
+
+function killPill(label, kind) {
+  return h(
+    "span",
+    { class: `badge status-${kind}` },
+    h("span", { class: "live-dot", "aria-hidden": "true" }),
+    h("span", { "aria-hidden": "true" }, ICON[kind]),
+    label,
+  );
+}
+
 async function refreshKillBadge() {
   const slot = document.getElementById("kill-badge");
+  let node;
+  let state;
   try {
     const ks = await api("/risk/kill-switch");
-    clear(slot).appendChild(
-      ks.engaged ? badge(`kill switch engaged (${ks.source})`, "critical") : badge("kill switch disengaged", "good"),
-    );
+    state = ks.engaged ? `engaged:${ks.source}` : "disengaged";
+    node = ks.engaged
+      ? killPill(`kill switch engaged (${ks.source})`, "critical")
+      : killPill("kill switch off", "good");
   } catch (err) {
-    clear(slot).appendChild(badge(`kill switch status unknown: ${err.message}`, "serious"));
+    state = `unknown:${err.message}`;
+    node = killPill(`kill switch status unknown: ${err.message}`, "serious");
   }
+  if (state === lastKillState) return;
+  lastKillState = state;
+  clear(slot).appendChild(node);
+  fadeIn(node);
 }
 
 function engageDialog(onDone) {
@@ -376,7 +420,20 @@ function snapshotTiles(snaps) {
           `candle closed ${fmtUtc(p.as_of)}`,
           i === 0,
         ),
-        pick.map((m) => tile(humanize(m.name), fmtMetric(m.value, m.unit), `${m.status} · ${m.feature_ref}`)),
+        pick.map((m) =>
+          tile(
+            humanize(m.name),
+            m.name === "return_1" && Number.isFinite(m.value) && m.value !== 0
+              ? h(
+                  "span",
+                  { class: m.value > 0 ? "sig-pos" : "sig-neg" },
+                  m.value > 0 ? "▲ +" : "▼ ",
+                  fmtMetric(m.value, m.unit),
+                )
+              : fmtMetric(m.value, m.unit),
+            `${m.status} · ${m.feature_ref}`,
+          ),
+        ),
       ),
       h("p", {}, "Data quality: ", badge(p.data_quality_status)),
       provenance(
@@ -1483,8 +1540,8 @@ function execution() {
             ["Strategy", (r) => strategyRef(r.payload?.strategy)],
             ["Quantity", (r) => fmtDecimal(r.payload?.quantity)],
             ["Entry / mark", (r) => `${fmtDecimal(r.payload?.avg_entry_price)} / ${fmtDecimal(r.payload?.mark_price)}`],
-            ["Unrealized PnL", (r) => fmtNum(r.payload?.unrealized_pnl_quote)],
-            ["Realized PnL", (r) => fmtNum(r.payload?.realized_pnl_quote)],
+            ["Unrealized PnL", (r) => signed(r.payload?.unrealized_pnl_quote)],
+            ["Realized PnL", (r) => signed(r.payload?.realized_pnl_quote)],
             ["Reconciled", (r) => (r.payload?.reconciled ? badge("ok") : badge("unreconciled", "serious"))],
             ["As of", (r) => fmtUtc(r.payload?.as_of)],
           ],
@@ -1504,7 +1561,7 @@ function execution() {
             ["Updated", (r) => fmtUtc(r.payload?.updated_at)],
             ["Mode", (r) => r.payload?.mode],
             ["Instrument", (r) => instrumentText(r.payload?.instrument)],
-            ["Side / type", (r) => `${r.payload?.side} ${r.payload?.order_type}`],
+            ["Side / type", (r) => [sideText(r.payload?.side), ` ${r.payload?.order_type ?? ""}`]],
             ["Qty (filled)", (r) => `${fmtDecimal(r.payload?.quantity)} (${fmtDecimal(r.payload?.filled_quantity)})`],
             ["Avg fill", (r) => fmtDecimal(r.payload?.avg_fill_price)],
             ["Fills", (r) => String(r.payload?.fills.length ?? 0)],
@@ -1545,9 +1602,9 @@ function execution() {
               ["Exit", (t) => fmtUtc(t.exit_time)],
               ["Strategy", (t) => strategyRef(t.strategy)],
               ["Mode", (t) => t.mode],
-              ["Direction", (t) => t.direction],
+              ["Direction", (t) => sideText(t.direction)],
               ["Entry → exit", (t) => `${fmtDecimal(t.entry_price)} → ${fmtDecimal(t.exit_price)}`],
-              ["Net PnL", (t) => fmtNum(t.net_pnl_quote)],
+              ["Net PnL", (t) => signed(t.net_pnl_quote)],
               [
                 "Costs (fee/slip/fund)",
                 (t) => `${fmtNum(t.fees_quote)} / ${fmtNum(t.slippage_quote)} / ${fmtNum(t.funding_quote)}`,
@@ -1622,37 +1679,116 @@ function execution() {
 }
 
 // ------------------------------------------------------------------ routing
+// key: [page title, renderer, short workspace label for the top bar]
 const SECTIONS = {
-  overview: ["Overview", overview],
-  market: ["Market Intelligence", market],
-  news: ["News Intelligence", news],
-  research: ["Research Lab", research],
-  regimes: ["Market Regimes", regimes],
-  strategies: ["Strategy Lab", strategies],
-  risk: ["Validation & Risk", validationRisk],
-  execution: ["Execution", execution],
+  overview: ["Overview", overview, "overview"],
+  market: ["Market Intelligence", market, "market"],
+  news: ["News Intelligence", news, "news"],
+  research: ["Research Lab", research, "research"],
+  regimes: ["Market Regimes", regimes, "regimes"],
+  strategies: ["Strategy Lab", strategies, "strategies"],
+  risk: ["Validation & Risk", validationRisk, "risk"],
+  execution: ["Execution", execution, "execution"],
 };
 
-function route() {
+const sectionKey = () => {
   const key = location.hash.replace(/^#\/?/, "") || "overview";
-  const [title, render] = SECTIONS[key] ?? SECTIONS.overview;
+  return SECTIONS[key] ? key : "overview";
+};
+
+/** Slide the active-workspace indicator under the current nav item. */
+function moveIndicator(instant = false) {
+  const nav = document.getElementById("nav");
+  const ind = nav.querySelector(".nav-indicator");
+  const active = nav.querySelector('a[aria-current="page"]');
+  if (!ind || !active) return;
+  if (instant) ind.classList.add("instant");
+  ind.style.transform = `translateX(${active.offsetLeft}px)`;
+  ind.style.width = `${active.offsetWidth}px`;
+  if (instant) {
+    void ind.getBoundingClientRect();
+    ind.classList.remove("instant");
+  }
+  ind.classList.add("ready");
+  const { scrollLeft, clientWidth } = nav;
+  if (active.offsetLeft < scrollLeft || active.offsetLeft + active.offsetWidth > scrollLeft + clientWidth)
+    active.scrollIntoView({ block: "nearest", inline: "center", behavior: reducedMotion() ? "auto" : "smooth" });
+}
+
+let routeToken = 0;
+
+async function route(first = false) {
+  const token = ++routeToken;
+  const key = sectionKey();
+  const [title, render] = SECTIONS[key];
   for (const a of document.querySelectorAll("nav a")) {
     if (a.dataset.section === key) a.setAttribute("aria-current", "page");
     else a.removeAttribute("aria-current");
   }
-  const main = clear(document.getElementById("main"));
-  main.appendChild(h("h1", {}, title));
-  main.appendChild(h("div", { class: "grid" }, render()));
+  moveIndicator(first);
   document.title = `${title} · QuantLab`;
+  const main = document.getElementById("main");
+  if (!first) await leave(main);
+  if (token !== routeToken) return; // a newer navigation superseded this one
+  settle(main);
+  clear(main);
+  const index = Object.keys(SECTIONS).indexOf(key) + 1;
+  main.appendChild(
+    h(
+      "div",
+      { class: "page-head" },
+      h("h1", {}, h("span", { class: "crumb" }, `${index} · quantlab / `), title),
+      h("span", { class: "page-hint" }, "keys 1–8 switch sections"),
+    ),
+  );
+  const cards = render();
+  for (const [i, c] of cards.entries()) setVar(c, "--i", Math.min(i, 10));
+  main.appendChild(h("div", { class: "grid view" }, cards));
+  if (!first) window.scrollTo({ top: 0, behavior: "auto" });
   document.getElementById("rendered-at").textContent = `rendered ${fmtUtc(new Date().toISOString())}`;
+}
+
+function tickClock() {
+  const el = document.getElementById("clock");
+  if (!el) return;
+  const t = new Date().toISOString();
+  el.textContent = `${t.slice(0, 10)} ${t.slice(11, 19)} UTC`;
+}
+
+function onKey(e) {
+  if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return;
+  const target = e.target;
+  if (target instanceof HTMLElement && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName)))
+    return;
+  if (document.querySelector("dialog[open]")) return;
+  const n = Number(e.key);
+  const keys = Object.keys(SECTIONS);
+  if (Number.isInteger(n) && n >= 1 && n <= keys.length) {
+    e.preventDefault();
+    location.hash = keys[n - 1];
+  }
 }
 
 function init() {
   const nav = document.getElementById("nav");
-  for (const [key, [title]] of Object.entries(SECTIONS))
-    nav.appendChild(h("a", { href: `#${key}`, "data-section": key }, title));
-  window.addEventListener("hashchange", route);
-  route();
+  nav.appendChild(h("span", { class: "nav-indicator", "aria-hidden": "true" }));
+  for (const [i, [key, [title, , short]]] of Object.entries(SECTIONS).entries())
+    nav.appendChild(
+      h(
+        "a",
+        { href: `#${key}`, "data-section": key, "aria-keyshortcuts": String(i + 1), title },
+        h("span", { class: "ws-num", "aria-hidden": "true" }, String(i + 1)),
+        short,
+      ),
+    );
+  window.addEventListener("hashchange", () => route());
+  window.addEventListener("resize", () => moveIndicator(true));
+  document.addEventListener("keydown", onKey);
+  route(true);
+  // fonts can change nav widths after first layout
+  document.fonts?.ready.then(() => moveIndicator(true));
+  tickClock();
+  setInterval(tickClock, 1000);
   refreshKillBadge();
   setInterval(refreshKillBadge, 30_000);
 }

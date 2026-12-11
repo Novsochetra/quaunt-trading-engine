@@ -35,7 +35,7 @@ best bid/ask) and labels them "derived for display".
 | `src/routes/*.ts` | health, contracts, market, news, research, regimes, strategies (+validation), risk, execution, ai |
 | `src/server.ts` | `buildServer(config, deps)`: security headers, error mapping, static allow-list, route wiring |
 | `src/main.ts` | entry point (`pnpm --filter @quantlab/api start`), graceful SIGINT/SIGTERM shutdown |
-| `public/` | `index.html`, `styles.css`, `js/dom.js` (safe DOM helpers + formatters), `js/charts.js` (hand-rolled SVG), `js/app.js` (sections, hash routing) |
+| `public/` | `index.html`, `styles.css` (minimal dark, sharp-edged theme), `js/dom.js` (safe DOM helpers + formatters), `js/charts.js` (hand-rolled SVG), `js/motion.js` (eased transitions, all off under `prefers-reduced-motion`), `js/app.js` (sections, hash routing, keys 1–8) |
 
 No frontend framework and no build step: the browser loads plain ES modules served from memory.
 

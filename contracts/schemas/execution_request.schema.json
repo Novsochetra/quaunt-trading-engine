@@ -83,6 +83,17 @@
     "reduce_only": {
       "type": "boolean"
     },
+    "stop_loss_price": {
+      "anyOf": [
+        {
+          "$ref": "common.schema.json#/$defs/DecimalString"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Optional (added in 1.0.0, backward compatible): protective stop price (quote per base) the caller attaches to an exposure-increasing order; evaluated by the pre-trade risk guard."
+    },
     "idempotency_key": {
       "type": "string",
       "minLength": 1

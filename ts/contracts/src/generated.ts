@@ -489,6 +489,10 @@ export interface ExecutionRequest {
   quantity: DecimalString;
   limit_price: DecimalString | null;
   reduce_only: boolean;
+  /**
+   * Optional (added in 1.0.0, backward compatible): protective stop price (quote per base) the caller attaches to an exposure-increasing order; evaluated by the pre-trade risk guard.
+   */
+  stop_loss_price?: DecimalString | null;
   idempotency_key: string;
   risk_assessment_id: string | null;
   created_at: UtcTimestamp;

@@ -78,12 +78,14 @@ Status legend: `[x]` done (tests + acceptance criteria verified) · `[~]` in pro
 
 
 ## Engine 06 - Validation & Risk
-- [ ] Leakage / methodology checks
-- [ ] OOS, walk-forward, purged/embargoed validation
-- [ ] Cost stress, parameter sensitivity, regime robustness, tail risk
-- [ ] Approval manager (promotion lifecycle, human gate)
+- [x] Leakage / methodology checks
+- [x] OOS, walk-forward, purged/embargoed validation
+- [x] Cost stress, parameter sensitivity, regime robustness, tail risk
+- [x] Approval manager (promotion lifecycle, human gate)
 - [x] Deterministic risk policies, kill switch (`docs/engines/engine06_risk.md`)
-- [ ] Acceptance criteria verified
+- [x] Acceptance criteria verified
+  Evidence: `docs/engines/engine06_validation.md`, `docs/engines/engine06_risk.md`. Real run: all candidates rejected/returned at methodology review (BTC-001 IS Sharpe 0.09, DSR 0.56); OOS window kept unused; no permissions issued.
+
 
 ## Engine 07 - Execution & Learning
 - [ ] Signal router, permission checker, pre-trade risk guard

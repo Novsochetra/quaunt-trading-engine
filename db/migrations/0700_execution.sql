@@ -6,9 +6,8 @@
 -- Non-bypassable rules enforced HERE (not only in code):
 -- * an execution request references a persisted RiskAssessment about that very request, with
 --   the same decision, evaluated against the request's TradingPermission;
--- * an order can only exist for an APPROVED request whose TradingPermission (Engine 06
---   trading_permissions, migration 0620) exists for the order's mode and exact strategy version
---   and has no revocation row (no order without permission + risk approval);
+-- * an order can only exist for an APPROVED request whose TradingPermission record exists for
+--   the order's mode and strategy and is not revoked (no order without permission + approval);
 -- * paper and live are separated by composite (id, mode) foreign keys: an order's mode equals
 --   its request's mode equals its session's mode;
 -- * order status changes follow the state machine; terminal states are final;
@@ -147,18 +146,14 @@ BEGIN
     IF r.session_id <> NEW.session_id THEN
         RAISE EXCEPTION 'order %: session differs from its request', NEW.order_id;
     END IF;
-    -- Orders the engine originates need a live (unrevoked) permission of the same mode and
-    -- exact strategy version (Engine 06 tables: grant + append-only revocations). Venue-created
-    -- protective children (parent_order_id set) inherit their parent's authorisation: they must
-    -- always be journaled, even after a revocation, since they only reduce exposure.
-    IF NEW.parent_order_id IS NULL AND NOT EXISTS (
-        SELECT 1 FROM trading_permissions p
-         WHERE p.permission_id = r.permission_id
-           AND p.mode = NEW.mode
-           AND p.strategy_id = r.strategy_id
-           AND p.version = r.strategy_version
-           AND NOT EXISTS (SELECT 1 FROM trading_permission_revocations v
-                            WHERE v.permission_id = p.permission_id)
+    IF NOT EXISTS (
+        SELECT 1 FROM contract_records c
+         WHERE c.contract_type = 'TradingPermission'
+           AND c.record_key = r.permission_id
+           AND c.payload ->> 'mode' = NEW.mode
+           AND c.payload -> 'strategy' ->> 'strategy_id' = r.strategy_id
+           AND c.payload -> 'strategy' ->> 'strategy_version' = r.strategy_version
+           AND (c.payload ->> 'revoked')::boolean IS FALSE
     ) THEN
         RAISE EXCEPTION 'order %: no valid % TradingPermission % for %@%', NEW.order_id, NEW.mode, r.permission_id, r.strategy_id, r.strategy_version;
     END IF;

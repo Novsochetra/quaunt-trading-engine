@@ -231,9 +231,7 @@ def promote_to_paper(w: World) -> TradingPermission:
 
 
 @pytest.fixture(scope="session")
-def promoted(
-    xdb_url: str, xstore: DatasetStore, tmp_path_factory: pytest.TempPathFactory
-) -> World:
+def promoted(xdb_url: str, xstore: DatasetStore, tmp_path_factory: pytest.TempPathFactory) -> World:
     """A strategy version holding a lifecycle-issued (TEST-ONLY) paper permission. Tests share
     it and isolate themselves with distinct session labels."""
     return make_world(xdb_url, xstore, tmp_path_factory.mktemp("ks"), promote=True)

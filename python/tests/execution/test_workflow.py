@@ -73,9 +73,7 @@ def ref_trades_until(ref: ReferenceRun, until: datetime) -> list[tuple[Any, ...]
 
 def originated_orders(w: World, session_id: str) -> list[journal.OrderRow]:
     with w.conn() as conn:
-        return [
-            o for o in journal.session_orders(conn, session_id) if o.parent_order_id is None
-        ]
+        return [o for o in journal.session_orders(conn, session_id) if o.parent_order_id is None]
 
 
 def ledger_acceptances(w: World, account: str) -> dict[str, int]:
@@ -106,11 +104,16 @@ def test_no_order_without_permission(fresh: World) -> None:
     assert any(c.outcome == "blocked" for c in s.cycles)
     with fresh.conn() as conn:
         assert journal.session_orders(conn, sid) == []
-        assert conn.execute(
-            "SELECT count(*) AS n FROM execution_requests WHERE session_id=%s", (sid,)
-        ).fetchone()["n"] == 0
+        assert (
+            conn.execute(
+                "SELECT count(*) AS n FROM execution_requests WHERE session_id=%s", (sid,)
+            ).fetchone()["n"]
+            == 0
+        )
         blocked = journal.events(conn, sid, "blocked_permission")
-    assert blocked and all("no paper TradingPermission" in b["details"]["reasons"][0] for b in blocked)
+    assert blocked and all(
+        "no paper TradingPermission" in b["details"]["reasons"][0] for b in blocked
+    )
 
 
 def test_failed_risk_assessment_means_no_order(
@@ -187,8 +190,9 @@ def test_revoked_permission_blocks_new_orders(fresh_promoted: World) -> None:
                ORDER BY created_at LIMIT 1""",
             (sid,),
         ).fetchone()
-        with pytest.raises(psycopg.errors.RaiseException, match="TradingPermission"), (
-            conn.transaction()
+        with (
+            pytest.raises(psycopg.errors.RaiseException, match="TradingPermission"),
+            conn.transaction(),
         ):
             journal.insert_order(
                 conn,
@@ -241,9 +245,7 @@ def test_kill_switch_blocks_entries_allows_exits_then_recovers(
     assert rejected and all("kill_switch" in c.reasons for c in rejected)
     assert all(c.action != "exit" for c in rejected)
     entries_while_engaged = [
-        o
-        for o in originated_orders(w, sid)
-        if o.purpose == "entry" and o.created_at > engaged_at
+        o for o in originated_orders(w, sid) if o.purpose == "entry" and o.created_at > engaged_at
     ]
     assert entries_while_engaged == []
     exits_while_engaged = [
@@ -290,7 +292,7 @@ def test_reconciliation_mismatch_halts_and_engages_kill_switch(promoted: World) 
         assert snap.reconciliation_diff
         assert journal.events(conn, sid, "reconciliation_mismatch")
         audit = conn.execute(
-            "SELECT 1 FROM audit_log WHERE subject_id=%s AND action LIKE %s",
+            "SELECT 1 FROM audit_logs WHERE subject_id=%s AND action LIKE %s",
             (sid, "%halt%"),
         ).fetchone()
         assert audit is not None
@@ -388,12 +390,17 @@ class _NoAnswerVenue(PaperExchange):
 
 
 @pytest.mark.parametrize(
-    ("cls", "attrs"),
-    [(_LostResponseVenue, {"seen": set()}), (_NoAnswerVenue, {"fail": 2})],
+    ("cls", "attrs", "attempts"),
+    [
+        # the timeout is resolved by asking the venue for the client order id (1 submit)
+        (_LostResponseVenue, {"seen": set()}, 1),
+        # nothing reached the venue: re-submitted until accepted (3rd attempt)
+        (_NoAnswerVenue, {"fail": 2}, 3),
+    ],
     ids=["accepted_response_lost", "not_received"],
 )
 def test_retry_after_timeout_is_safe(
-    reference_run: ReferenceRun, cls: type[PaperExchange], attrs: dict[str, Any]
+    reference_run: ReferenceRun, cls: type[PaperExchange], attrs: dict[str, Any], attempts: int
 ) -> None:
     w, lbl = reference_run.world, label()
     s = run(w, lbl, venue_factory=venue_factory(cls, w, **attrs))
@@ -405,7 +412,7 @@ def test_retry_after_timeout_is_safe(
         assert journal.events(conn, sid, "submit_timeout")
         orders = journal.session_orders(conn, sid)
     assert all(o.status != "new" for o in orders)
-    assert any(o.submit_attempts >= 2 for o in orders)
+    assert max(o.submit_attempts for o in orders) == attempts
 
 
 def test_unknown_submission_left_new_then_recovered(reference_run: ReferenceRun) -> None:
@@ -442,9 +449,7 @@ class _CrashingVenue(PaperExchange):
 
 
 @pytest.mark.parametrize("after", [False, True], ids=["before_venue", "after_venue"])
-def test_crash_mid_run_resumes_without_duplicates(
-    reference_run: ReferenceRun, after: bool
-) -> None:
+def test_crash_mid_run_resumes_without_duplicates(reference_run: ReferenceRun, after: bool) -> None:
     w, lbl = reference_run.world, label()
     with pytest.raises(SimulatedCrashError):
         run(w, lbl, venue_factory=venue_factory(_CrashingVenue, w, crash_at=2, after=after))
@@ -502,8 +507,11 @@ def test_attribution_identities(reference_run: ReferenceRun) -> None:
         )
 
 
-def test_health_reports_satisfy_engine06_paper_evidence(reference_run: ReferenceRun) -> None:
-    w, s = reference_run.world, reference_run.summary
+def test_health_reports_satisfy_engine06_paper_evidence(fresh_promoted: World) -> None:
+    # a dedicated strategy version with exactly one paper session (Engine 06 collects the
+    # evidence of ALL sessions of a version)
+    w = fresh_promoted
+    s = run(w, "evidence", end=hours(3500))
     sid, ver = w.spec.strategy_id, w.spec.version
     with w.conn() as conn:
         since = lifecycle.paper_since(conn, sid, ver)
@@ -512,10 +520,10 @@ def test_health_reports_satisfy_engine06_paper_evidence(reference_run: Reference
             "SELECT count(*) AS n FROM strategy_health_reports WHERE session_id=%s",
             (s.session.session_id,),
         ).fetchone()["n"]
-    # weekly cumulative reports over ~41.6 days (+ the final partial period)
-    assert n_reports == 6 + 1
+    # weekly cumulative reports over 41.6 days: 5 full weeks + the final partial period
+    assert n_reports == 5 + 1
     assert len(ev.health_reports) == n_reports
-    assert len(ev.trade_outcomes) == len(trades(w, s.session.session_id))
+    assert len(ev.trade_outcomes) == len(trades(w, s.session.session_id)) > 0
     a = assess_paper_evidence(ev)
     gates = {g.gate: g for g in a.gates}
     for name in (

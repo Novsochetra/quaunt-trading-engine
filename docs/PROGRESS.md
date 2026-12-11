@@ -68,12 +68,14 @@ Status legend: `[x]` done (tests + acceptance criteria verified) · `[~]` in pro
 
 
 ## Engine 05 - Strategy Research
-- [ ] Strategy specification registry + versioning
-- [ ] Deterministic signal generation
-- [ ] Cost model (fees, slippage, funding) shared via `quantlab.sim`
-- [ ] Vectorized + event-driven backtests
-- [ ] Parameter research tracking, candidates
-- [ ] Acceptance criteria verified
+- [x] Strategy specification registry + versioning
+- [x] Deterministic signal generation
+- [x] Cost model (fees, slippage, funding) shared via `quantlab.sim`
+- [x] Vectorized + event-driven backtests
+- [x] Parameter research tracking, candidates
+- [x] Acceptance criteria verified
+  Evidence: `docs/engines/engine05_strategy_research.md`. In-sample (2023-04→2026-12, costs+funding): BTC-001 +15.9% net (Sharpe 0.38, MDD 19%) vs buy-and-hold +46.5% (MDD 66%); 3 baselines lose after costs. No parameter tuning; candidates not yet validated.
+
 
 ## Engine 06 - Validation & Risk
 - [ ] Leakage / methodology checks

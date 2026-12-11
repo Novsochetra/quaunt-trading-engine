@@ -33,6 +33,12 @@ class ExecutionRequest(BaseModel):
     ]
     limit_price: common_schema.DecimalString | None
     reduce_only: bool
+    stop_loss_price: Annotated[
+        common_schema.DecimalString | None,
+        Field(
+            description="Optional (added in 1.0.0, backward compatible): protective stop price (quote per base) the caller attaches to an exposure-increasing order; evaluated by the pre-trade risk guard."
+        ),
+    ] = None
     idempotency_key: Annotated[str, Field(min_length=1)]
     risk_assessment_id: str | None
     created_at: Annotated[

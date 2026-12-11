@@ -32,6 +32,7 @@ from quantlab.market.derivatives import (
 from quantlab.market.features import ALL_FEATURES, register_features
 from quantlab.market.instruments import SOURCE_ARCHIVE, Instrument, instrument
 from quantlab.market.jobs import record_failed_job
+from quantlab.market.live.cli import register as register_live
 from quantlab.market.loader import list_datasets, resolve_dataset
 from quantlab.market.quality import assess_candles, assess_series, persist_report
 from quantlab.market.snapshot import publish_market_snapshot
@@ -367,9 +368,7 @@ def _common(p: argparse.ArgumentParser, market: bool = True, interval: bool = Tr
 def register(subparsers: argparse._SubParsersAction[argparse.ArgumentParser]) -> None:
     market = subparsers.add_parser("market", help="Engine 01 - market data ingestion and metrics")
     sub = market.add_subparsers(dest="market_command", required=True)
-    # Live-collector compaction lives in quantlab.market.live (separate module owner).
-    from quantlab.market.live.cli import register as register_live
-
+    # Live-collector compaction lives in quantlab.market.live.
     register_live(sub)
 
     p = sub.add_parser("ingest-candles", help="ingest closed candles (archive first, REST recent)")

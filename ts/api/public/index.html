@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <title>QuantLab</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+    <script type="module" src="/static/js/app.js"></script>
+  </head>
+  <body class="viz-root">
+    <header class="top">
+      <div class="brand">
+        <strong>QuantLab</strong>
+        <span class="muted">read-only research &amp; paper-trading monitor · all times UTC</span>
+      </div>
+      <div id="kill-badge" aria-live="polite"></div>
+    </header>
+    <nav id="nav" aria-label="Sections"></nav>
+    <main id="main">
+      <noscript>The dashboard needs JavaScript (ES modules). The JSON API is available without it, e.g. /health.</noscript>
+    </main>
+    <footer class="muted small">
+      <span id="rendered-at"></span> · data from the QuantLab API (PostgreSQL contract records and engine tables);
+      this dashboard never places orders, approves strategies or changes risk settings.
+    </footer>
+  </body>
+</html>

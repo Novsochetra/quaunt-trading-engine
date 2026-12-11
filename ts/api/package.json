@@ -1,0 +1,22 @@
+{
+  "name": "@quantlab/api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Read-only API and static dashboard over PostgreSQL contract records and engine tables. Never makes trading decisions (ADR 0002).",
+  "main": "dist/main.js",
+  "scripts": {
+    "build": "pnpm --filter @quantlab/contracts build && tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "start": "pnpm run build && node dist/main.js"
+  },
+  "dependencies": {
+    "@quantlab/contracts": "workspace:*",
+    "fastify": "^5.12.8",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@types/pg": "^8.23.1"
+  }
+}

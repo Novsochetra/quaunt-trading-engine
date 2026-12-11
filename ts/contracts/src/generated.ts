@@ -538,6 +538,35 @@ export interface ExperimentDefinition {
   random_seed: number | null;
   code_ref: string;
   provenance: Provenance;
+  /**
+   * Optional analysis settings and pre-registered decision rule (Engine 03). Optional, added in 1.0.0 without breaking existing payloads.
+   */
+  analysis?: {
+    /**
+     * Stability splits: 'year', 'quarter', 'month' or the name of a categorical column supplied with the inputs (e.g. regime labels).
+     */
+    split_by: string[];
+    n_bootstrap: number;
+    ci_level: number;
+    min_sample_size: number;
+    /**
+     * Pre-registered deterministic accept/reject rule applied to the stored results.
+     */
+    decision_rule: {
+      /**
+       * @minItems 1
+       */
+      primary_horizons: [number, ...number[]];
+      /**
+       * Smallest effect (standardised, e.g. Hedges g) of practical interest.
+       */
+      min_effect_size: number;
+      /**
+       * Required share of split groups whose effect has the overall sign.
+       */
+      min_sign_consistency: number;
+    };
+  } | null;
 }
 
 /**
@@ -636,7 +665,7 @@ export interface Hypothesis {
 }
 
 /**
- * Engine 01 output. Immutable reference to a validated historical market dataset (candles, trades, order book, derivatives). Covers CandleDatasetReference and TradeDatasetReference via dataset_kind.
+ * Engine 01 output. Immutable reference to a validated historical market dataset (candles, trades, order book, derivatives). Covers CandleDatasetReference and TradeDatasetReference via dataset_kind. Raw, normalized and derived layers are distinguished by 'layer'.
  */
 export interface MarketDataReference {
   schema_version: "1.0.0";
@@ -652,7 +681,15 @@ export interface MarketDataReference {
     | "open_interest"
     | "liquidations"
     | "mark_price"
-    | "premium_index";
+    | "premium_index"
+    | "index_price"
+    | "agg_trade_bars"
+    | "book_depth"
+    | "market_metrics";
+  /**
+   * DatasetStore layer of the referenced version: raw (as received), normalized (canonical), derived (computed). Optional, added in 1.0.0 without breaking existing payloads.
+   */
+  layer?: ("raw" | "normalized" | "derived") | null;
   instrument: InstrumentRef;
   timeframe?: Timeframe | null;
   time_range: TimeRange;

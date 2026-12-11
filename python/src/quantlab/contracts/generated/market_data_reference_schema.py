@@ -9,7 +9,7 @@ from . import common_schema
 
 class MarketDataReference(BaseModel):
     """
-    Engine 01 output. Immutable reference to a validated historical market dataset (candles, trades, order book, derivatives). Covers CandleDatasetReference and TradeDatasetReference via dataset_kind.
+    Engine 01 output. Immutable reference to a validated historical market dataset (candles, trades, order book, derivatives). Covers CandleDatasetReference and TradeDatasetReference via dataset_kind. Raw, normalized and derived layers are distinguished by 'layer'.
     """
 
     model_config = ConfigDict(
@@ -29,7 +29,17 @@ class MarketDataReference(BaseModel):
         "liquidations",
         "mark_price",
         "premium_index",
+        "index_price",
+        "agg_trade_bars",
+        "book_depth",
+        "market_metrics",
     ]
+    layer: Annotated[
+        Literal["raw", "normalized", "derived"] | None,
+        Field(
+            description="DatasetStore layer of the referenced version: raw (as received), normalized (canonical), derived (computed). Optional, added in 1.0.0 without breaking existing payloads."
+        ),
+    ] = None
     instrument: common_schema.InstrumentRef
     timeframe: Literal["1m", "5m", "15m", "1h", "4h", "1d"] | None = None
     time_range: common_schema.TimeRange

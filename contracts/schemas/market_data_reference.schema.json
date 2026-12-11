@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://quantlab.local/contracts/market_data_reference.schema.json",
   "title": "MarketDataReference",
-  "description": "Engine 01 output. Immutable reference to a validated historical market dataset (candles, trades, order book, derivatives). Covers CandleDatasetReference and TradeDatasetReference via dataset_kind.",
+  "description": "Engine 01 output. Immutable reference to a validated historical market dataset (candles, trades, order book, derivatives). Covers CandleDatasetReference and TradeDatasetReference via dataset_kind. Raw, normalized and derived layers are distinguished by 'layer'.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -39,8 +39,29 @@
         "open_interest",
         "liquidations",
         "mark_price",
-        "premium_index"
+        "premium_index",
+        "index_price",
+        "agg_trade_bars",
+        "book_depth",
+        "market_metrics"
       ]
+    },
+    "layer": {
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "raw",
+            "normalized",
+            "derived"
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "DatasetStore layer of the referenced version: raw (as received), normalized (canonical), derived (computed). Optional, added in 1.0.0 without breaking existing payloads."
     },
     "instrument": {
       "$ref": "common.schema.json#/$defs/InstrumentRef"

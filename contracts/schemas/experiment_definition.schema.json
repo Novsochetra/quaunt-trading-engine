@@ -148,6 +148,81 @@
     },
     "provenance": {
       "$ref": "common.schema.json#/$defs/Provenance"
+    },
+    "analysis": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "split_by": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "description": "Stability splits: 'year', 'quarter', 'month' or the name of a categorical column supplied with the inputs (e.g. regime labels)."
+            },
+            "n_bootstrap": {
+              "type": "integer",
+              "minimum": 100,
+              "maximum": 100000
+            },
+            "ci_level": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "exclusiveMaximum": 1
+            },
+            "min_sample_size": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "decision_rule": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "primary_horizons",
+                "min_effect_size",
+                "min_sign_consistency"
+              ],
+              "description": "Pre-registered deterministic accept/reject rule applied to the stored results.",
+              "properties": {
+                "primary_horizons": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "minItems": 1
+                },
+                "min_effect_size": {
+                  "type": "number",
+                  "minimum": 0,
+                  "description": "Smallest effect (standardised, e.g. Hedges g) of practical interest."
+                },
+                "min_sign_consistency": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1,
+                  "description": "Required share of split groups whose effect has the overall sign."
+                }
+              }
+            }
+          },
+          "required": [
+            "split_by",
+            "n_bootstrap",
+            "ci_level",
+            "min_sample_size",
+            "decision_rule"
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Optional analysis settings and pre-registered decision rule (Engine 03). Optional, added in 1.0.0 without breaking existing payloads."
     }
   }
 }

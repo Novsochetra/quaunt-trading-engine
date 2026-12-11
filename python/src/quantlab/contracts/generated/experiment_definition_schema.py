@@ -27,6 +27,65 @@ class StatisticalTest(BaseModel):
     ]
 
 
+class SplitByItem(RootModel[str]):
+    root: Annotated[str, Field(min_length=1)]
+
+
+class PrimaryHorizon(RootModel[int]):
+    root: Annotated[int, Field(ge=1)]
+
+
+class DecisionRule(BaseModel):
+    """
+    Pre-registered deterministic accept/reject rule applied to the stored results.
+    """
+
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    primary_horizons: Annotated[list[PrimaryHorizon], Field(min_length=1)]
+    min_effect_size: Annotated[
+        float,
+        Field(
+            description="Smallest effect (standardised, e.g. Hedges g) of practical interest.",
+            ge=0.0,
+        ),
+    ]
+    min_sign_consistency: Annotated[
+        float,
+        Field(
+            description="Required share of split groups whose effect has the overall sign.",
+            ge=0.0,
+            le=1.0,
+        ),
+    ]
+
+
+class Analysis(BaseModel):
+    """
+    Optional analysis settings and pre-registered decision rule (Engine 03). Optional, added in 1.0.0 without breaking existing payloads.
+    """
+
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    split_by: Annotated[
+        list[SplitByItem],
+        Field(
+            description="Stability splits: 'year', 'quarter', 'month' or the name of a categorical column supplied with the inputs (e.g. regime labels)."
+        ),
+    ]
+    n_bootstrap: Annotated[int, Field(ge=100, le=100000)]
+    ci_level: Annotated[float, Field(gt=0.0, lt=1.0)]
+    min_sample_size: Annotated[int, Field(ge=1)]
+    decision_rule: Annotated[
+        DecisionRule,
+        Field(
+            description="Pre-registered deterministic accept/reject rule applied to the stored results."
+        ),
+    ]
+
+
 class ExperimentDefinition(BaseModel):
     """
     Engine 03 output. Fully reproducible specification of an experiment.
@@ -68,3 +127,9 @@ class ExperimentDefinition(BaseModel):
     random_seed: int | None
     code_ref: str
     provenance: common_schema.Provenance
+    analysis: Annotated[
+        Analysis | None,
+        Field(
+            description="Optional analysis settings and pre-registered decision rule (Engine 03). Optional, added in 1.0.0 without breaking existing payloads."
+        ),
+    ] = None

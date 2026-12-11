@@ -21,6 +21,7 @@ from tests.risk.factories import (
     make_context,
     make_permission,
     make_policy,
+    make_position,
     make_request,
     run,
 )
@@ -206,3 +207,57 @@ def test_check_permission_standalone() -> None:
     )
     assert {c.check for c in checks} == PERMISSION_CHECKS | {"live_trading_enabled"}
     assert all(c.passed for c in checks)
+
+
+# ---- wind-down after revocation / expiry -------------------------------------------------
+REVOKED = {
+    "revoked": True,
+    "revoked_at": to_iso_z(NOW - timedelta(hours=1)),
+    "revoked_reason": "synthetic pause",
+}
+
+
+def _closing_request() -> Any:
+    return make_request(
+        side="sell", reduce_only=True, quantity="0.05", order_type="market", limit_price=None
+    )
+
+
+@pytest.mark.parametrize(
+    "perm_overrides",
+    [REVOKED, {"expires_at": to_iso_z(NOW - timedelta(seconds=1))}],
+    ids=["revoked", "expired"],
+)
+def test_revoked_or_expired_permission_allows_exposure_reducing_wind_down(
+    perm_overrides: dict[str, Any],
+) -> None:
+    ctx = make_context(
+        positions=(make_position("0.1"),), permission=make_permission(**perm_overrides)
+    )
+    closing = run(request=_closing_request(), context=ctx)
+    assert closing.decision == "approve", failed(closing)
+    # New exposure under the same permission is still rejected.
+    opening = run(context=ctx)
+    assert opening.decision == "reject"
+    assert failed(opening) & {"permission_not_revoked", "permission_validity_window"}
+
+
+def test_wind_down_still_requires_matching_version_and_mode() -> None:
+    ctx = make_context(
+        positions=(make_position("0.1"),),
+        permission=make_permission(
+            strategy={"strategy_id": "synthetic_trend", "strategy_version": "9.9.9"}, **REVOKED
+        ),
+    )
+    a = run(request=_closing_request(), context=ctx)
+    assert a.decision == "reject"
+    assert "permission_strategy_match" in failed(a)
+
+
+def test_revoked_permission_does_not_allow_flip() -> None:
+    # selling more than the position would flip to short: not exposure-reducing
+    ctx = make_context(positions=(make_position("0.1"),), permission=make_permission(**REVOKED))
+    flip = make_request(
+        side="sell", reduce_only=True, quantity="0.2", order_type="market", limit_price=None
+    )
+    assert run(request=flip, context=ctx).decision == "reject"

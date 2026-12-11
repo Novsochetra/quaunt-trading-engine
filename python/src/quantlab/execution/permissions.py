@@ -77,8 +77,14 @@ def check_grant(
     strategy_version: str,
     mode: str,
     now: datetime,
+    wind_down: bool = False,
 ) -> PermissionCheck:
-    """Engine 07's own permission gate (the risk guard re-checks independently)."""
+    """Engine 07's own permission gate (the risk guard re-checks independently).
+
+    ``wind_down=True`` (an exit of an existing position) tolerates a revoked or expired
+    permission so a paused/retired strategy can always close exposure; all other conditions
+    still apply. The risk guard independently confirms the order is exposure-reducing.
+    """
     now = ensure_utc(now)
     if grant is None:
         return PermissionCheck(
@@ -90,11 +96,11 @@ def check_grant(
         reasons.append("permission is for another strategy version")
     if p.mode != mode:
         reasons.append(f"permission mode {p.mode} != {mode}")
-    if p.revoked or p.revoked_at is not None:
+    if (p.revoked or p.revoked_at is not None) and not wind_down:
         reasons.append(f"permission revoked: {p.revoked_reason}")
     if p.granted_at > now:
         reasons.append("permission not yet valid")
-    if p.expires_at is not None and now >= p.expires_at:
+    if p.expires_at is not None and now >= p.expires_at and not wind_down:
         reasons.append("permission expired")
     if a is None:
         reasons.append("strategy approval record missing")

@@ -372,6 +372,7 @@ class ExecutionEngine:
             strategy_version=s.strategy_version,
             mode=s.mode,
             now=now,
+            wind_down=not d.is_entry and state.position != 0,
         )
         if not chk.ok or grant is None:
             return blocked("permission", list(chk.reasons))

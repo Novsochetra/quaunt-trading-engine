@@ -215,8 +215,14 @@ def check_permission(
     *,
     now: datetime,
     live_trading_enabled: bool,
+    exposure_reducing: bool = False,
 ) -> list[Check]:
     """Permission checks (exact strategy version, mode, instrument, validity, policy, approval).
+
+    Wind-down: a permission that was valid when granted but is now revoked or expired still
+    allows *exposure-reducing* orders (``exposure_reducing=True``), so a paused/retired strategy
+    can always close its positions. Every other check (exact version, mode, instrument, policy,
+    approval, live flag) still applies.
 
     ``live`` additionally requires the global ``live_trading_enabled`` flag AND a strategy
     approval to ``controlled_live_eligible`` decided by a human. ``now`` is the evaluation time.
@@ -287,24 +293,32 @@ def check_permission(
             "instrument (incl. base/quote assets) must equal the permission's",
         )
     )
+    revoked = p.revoked or p.revoked_at is not None
+    wind_down = exposure_reducing and p.granted_at <= now
     out.append(
         _check(
             "permission_not_revoked",
-            not p.revoked and p.revoked_at is None,
+            not revoked or wind_down,
             False,
-            p.revoked or p.revoked_at is not None,
-            f"permission revoked: {p.revoked_reason}" if p.revoked else "permission not revoked",
+            revoked,
+            (f"permission revoked: {p.revoked_reason}" if revoked else "permission not revoked")
+            + ("; exposure-reducing wind-down allowed" if revoked and wind_down else ""),
         )
     )
     in_window = p.granted_at <= now and (p.expires_at is None or now < p.expires_at)
     out.append(
         _check(
             "permission_validity_window",
-            in_window,
+            in_window or wind_down,
             None if p.expires_at is None else to_iso_z(p.expires_at),
             to_iso_z(now),
             f"valid from {to_iso_z(p.granted_at)} until "
-            f"{'no expiry' if p.expires_at is None else to_iso_z(p.expires_at)} (exclusive)",
+            f"{'no expiry' if p.expires_at is None else to_iso_z(p.expires_at)} (exclusive)"
+            + (
+                "; expired - exposure-reducing wind-down allowed"
+                if not in_window and wind_down
+                else ""
+            ),
         )
     )
     want = f"{policy.policy_id}@{policy.version}"
@@ -441,6 +455,7 @@ def _run_checks(
             policy,
             now=now,
             live_trading_enabled=live_enabled,
+            exposure_reducing=facts.reducing,
         )
     )
 

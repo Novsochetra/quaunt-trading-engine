@@ -29,6 +29,7 @@ from quantlab.sim import CostModel, InstrumentSpec
 from quantlab.validation import lifecycle
 from quantlab.validation.paper import assess_paper_evidence, collect_paper_evidence
 from tests.execution.conftest import (
+    PAPER_END,
     PAPER_START,
     TEST_HUMAN,
     ReferenceRun,
@@ -178,12 +179,15 @@ def test_revoked_permission_blocks_new_orders(fresh_promoted: World) -> None:
     rest = run(w, lbl)
     assert rest.session.status == "completed"
     after = originated_orders(w, sid)
-    assert [o.order_id for o in after] == [o.order_id for o in before]
+    new = [o for o in after if o.order_id not in {b.order_id for b in before}]
+    # No new exposure after revocation; exits (reduce-only wind-down) remain allowed.
+    assert all(o.purpose == "exit" and o.reduce_only for o in new)
     with w.conn() as conn:
         blocked = journal.events(conn, sid, "blocked_permission")
         assert blocked and all(
             any("revoked" in r for r in b["details"]["reasons"]) for b in blocked
         )
+        assert all(b["details"]["action"] in {"enter_long", "enter_short"} for b in blocked)
         # DB trigger: even a hand-made order for an approved request is refused once revoked
         req = conn.execute(
             """SELECT * FROM execution_requests WHERE session_id=%s AND decision='approve'
@@ -208,6 +212,34 @@ def test_revoked_permission_blocks_new_orders(fresh_promoted: World) -> None:
                 reduce_only=True,
                 at=hours(2900),
             )
+
+
+def test_revocation_with_open_position_still_allows_wind_down(fresh_promoted: World) -> None:
+    """A paused strategy must always be able to close its exposure (reduce-only wind-down)."""
+    w = fresh_promoted
+    # Reference session without revocation: its first round trip.
+    ref = run(w, label(), end=PAPER_END)
+    ref_trades = trades(w, ref.session.session_id)
+    assert ref_trades, "synthetic data should produce at least one round trip"
+    first = ref_trades[0]
+    entry_time = first[0]
+    # Second session: revoke right after the first entry is filled.
+    lbl = label()
+    s = run(
+        w, lbl, end=PAPER_END, max_cycles=int((entry_time - PAPER_START) / timedelta(hours=1)) + 1
+    )
+    sid = s.session.session_id
+    with w.conn() as conn:
+        assert journal.latest_position(conn, sid).quantity != "0"
+    revoked_at = s.cycles[-1].bar_close_time
+    with w.conn() as conn, conn.transaction():
+        lifecycle.pause(conn, w.spec.strategy_id, w.spec.version, TEST_HUMAN, "TEST-ONLY revoke")
+    run(w, lbl, end=PAPER_END)
+    got = trades(w, sid)
+    assert got[0] == first, "the open trade is closed exactly as without the revocation"
+    assert len(got) == 1, "no new round trips after revocation"
+    new = [o for o in originated_orders(w, sid) if o.created_at > revoked_at]
+    assert all(o.purpose == "exit" and o.reduce_only for o in new)
 
 
 # ------------------------------------------------------------------ emergency stop

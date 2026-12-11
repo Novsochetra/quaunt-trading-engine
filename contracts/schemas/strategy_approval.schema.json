@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://quantlab.local/contracts/strategy_approval.schema.json",
+  "title": "StrategyApproval",
+  "description": "Engine 06 output. Stage transition decision for one exact strategy version.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "approval_id",
+    "strategy",
+    "stage_from",
+    "stage_to",
+    "decision",
+    "validation_report_id",
+    "approver",
+    "reason",
+    "decided_at",
+    "provenance"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0",
+      "default": "1.0.0"
+    },
+    "approval_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "strategy": {
+      "$ref": "common.schema.json#/$defs/StrategyRef"
+    },
+    "stage_from": {
+      "$ref": "common.schema.json#/$defs/StrategyStage"
+    },
+    "stage_to": {
+      "$ref": "common.schema.json#/$defs/StrategyStage"
+    },
+    "decision": {
+      "type": "string",
+      "enum": [
+        "approved",
+        "rejected",
+        "paused",
+        "returned_for_research"
+      ]
+    },
+    "validation_report_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "approver": {
+      "$ref": "common.schema.json#/$defs/Actor"
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1
+    },
+    "decided_at": {
+      "$ref": "common.schema.json#/$defs/UtcTimestamp"
+    },
+    "provenance": {
+      "$ref": "common.schema.json#/$defs/Provenance"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "approver": {
+            "properties": {
+              "type": {
+                "const": "ai"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "decision": {
+            "not": {
+              "const": "approved"
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "stage_to": {
+            "const": "controlled_live_eligible"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "approver": {
+            "properties": {
+              "type": {
+                "const": "human"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

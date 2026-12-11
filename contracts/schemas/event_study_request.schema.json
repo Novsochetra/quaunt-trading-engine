@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://quantlab.local/contracts/event_study_request.schema.json",
+  "title": "EventStudyRequest",
+  "description": "Engine 02 output consumed by Engine 03. Request to measure market behavior around an event using point-in-time alignment.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "request_id",
+    "event_id",
+    "instrument",
+    "timeframe",
+    "event_time",
+    "alignment",
+    "pre_window_bars",
+    "post_window_bars",
+    "metrics",
+    "baseline",
+    "provenance"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0",
+      "default": "1.0.0"
+    },
+    "request_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "event_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "instrument": {
+      "$ref": "common.schema.json#/$defs/InstrumentRef"
+    },
+    "timeframe": {
+      "$ref": "common.schema.json#/$defs/Timeframe"
+    },
+    "event_time": {
+      "$ref": "common.schema.json#/$defs/UtcTimestamp",
+      "description": "Time the information became available (alignment anchor)."
+    },
+    "alignment": {
+      "type": "string",
+      "enum": [
+        "published_at",
+        "discovered_at",
+        "scheduled_time",
+        "release_time"
+      ]
+    },
+    "pre_window_bars": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "post_window_bars": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "metrics": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "baseline": {
+      "type": "string",
+      "enum": [
+        "unconditional",
+        "matched_random_times",
+        "same_hour_of_week"
+      ]
+    },
+    "provenance": {
+      "$ref": "common.schema.json#/$defs/Provenance"
+    }
+  }
+}

@@ -1,0 +1,371 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://quantlab.local/contracts/strategy_specification.schema.json",
+  "title": "StrategySpecification",
+  "description": "Engine 05 output. Complete, versioned, deterministic strategy definition. Every threshold carries a rationale.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "strategy_id",
+    "version",
+    "name",
+    "family",
+    "stage",
+    "instrument",
+    "timeframe",
+    "context_timeframe",
+    "required_data",
+    "features",
+    "entry_rules",
+    "exit_rules",
+    "stop_loss",
+    "take_profit",
+    "position_sizing",
+    "max_holding_bars",
+    "cost_assumptions",
+    "regime_constraints",
+    "invalidating_conditions",
+    "parameters",
+    "code_ref",
+    "research_finding_ids",
+    "parent_version",
+    "change_reason",
+    "provenance"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0",
+      "default": "1.0.0"
+    },
+    "strategy_id": {
+      "type": "string",
+      "pattern": "^[A-Z]{2,5}-\\d{3}$"
+    },
+    "version": {
+      "$ref": "common.schema.json#/$defs/SemVer"
+    },
+    "name": {
+      "type": "string"
+    },
+    "family": {
+      "type": "string",
+      "enum": [
+        "trend_following",
+        "mean_reversion",
+        "breakout",
+        "momentum",
+        "event_driven"
+      ]
+    },
+    "stage": {
+      "$ref": "common.schema.json#/$defs/StrategyStage"
+    },
+    "instrument": {
+      "$ref": "common.schema.json#/$defs/InstrumentRef"
+    },
+    "timeframe": {
+      "$ref": "common.schema.json#/$defs/Timeframe"
+    },
+    "context_timeframe": {
+      "anyOf": [
+        {
+          "$ref": "common.schema.json#/$defs/Timeframe"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "required_data": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1
+    },
+    "features": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "feature_ref",
+          "definition"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "feature_ref": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "definition": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "entry_rules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "rule_id",
+          "description",
+          "expression",
+          "side"
+        ],
+        "properties": {
+          "rule_id": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "expression": {
+            "type": "string",
+            "description": "Deterministic expression over named features of CLOSED bars."
+          },
+          "side": {
+            "type": "string",
+            "enum": [
+              "long",
+              "short"
+            ]
+          }
+        }
+      }
+    },
+    "exit_rules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "rule_id",
+          "description",
+          "expression"
+        ],
+        "properties": {
+          "rule_id": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "expression": {
+            "type": "string",
+            "description": "Deterministic expression over named features of CLOSED bars."
+          }
+        }
+      }
+    },
+    "stop_loss": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "value"
+          ],
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "atr_multiple",
+                "percent",
+                "fixed_price"
+              ]
+            },
+            "value": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "take_profit": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "value"
+          ],
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "atr_multiple",
+                "percent",
+                "r_multiple"
+              ]
+            },
+            "value": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "position_sizing": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "method",
+        "params"
+      ],
+      "properties": {
+        "method": {
+          "type": "string",
+          "enum": [
+            "fixed_fraction",
+            "volatility_target",
+            "fixed_notional"
+          ]
+        },
+        "params": {
+          "type": "object"
+        }
+      }
+    },
+    "max_holding_bars": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 1
+    },
+    "cost_assumptions": {
+      "$ref": "common.schema.json#/$defs/CostAssumptions"
+    },
+    "regime_constraints": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "allowed_regimes",
+        "blocked_regimes"
+      ],
+      "properties": {
+        "allowed_regimes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "blocked_regimes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "invalidating_conditions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "parameters": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "value",
+          "rationale",
+          "research_ref"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "value": {
+            "type": [
+              "number",
+              "integer",
+              "string",
+              "boolean"
+            ]
+          },
+          "rationale": {
+            "type": "string",
+            "minLength": 1
+          },
+          "research_ref": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "code_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "module",
+        "entrypoint",
+        "code_commit"
+      ],
+      "properties": {
+        "module": {
+          "type": "string"
+        },
+        "entrypoint": {
+          "type": "string"
+        },
+        "code_commit": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "research_finding_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "parent_version": {
+      "anyOf": [
+        {
+          "$ref": "common.schema.json#/$defs/SemVer"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "change_reason": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "provenance": {
+      "$ref": "common.schema.json#/$defs/Provenance"
+    }
+  }
+}

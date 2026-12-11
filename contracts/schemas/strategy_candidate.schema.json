@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://quantlab.local/contracts/strategy_candidate.schema.json",
+  "title": "StrategyCandidate",
+  "description": "Engine 05 output. Strategy version proposed to Engine 06. Cannot self-approve.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "candidate_id",
+    "strategy",
+    "backtest_run_ids",
+    "in_sample_metrics",
+    "parameter_trials",
+    "requested_stage",
+    "rank_score",
+    "notes",
+    "provenance"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0",
+      "default": "1.0.0"
+    },
+    "candidate_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "strategy": {
+      "$ref": "common.schema.json#/$defs/StrategyRef"
+    },
+    "backtest_run_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1
+    },
+    "in_sample_metrics": {
+      "$ref": "common.schema.json#/$defs/PerformanceMetrics"
+    },
+    "parameter_trials": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Number of parameter combinations tried (for multiple-testing awareness)."
+    },
+    "requested_stage": {
+      "$ref": "common.schema.json#/$defs/StrategyStage"
+    },
+    "rank_score": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "notes": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "provenance": {
+      "$ref": "common.schema.json#/$defs/Provenance"
+    }
+  }
+}

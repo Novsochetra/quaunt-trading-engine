@@ -1,0 +1,178 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://quantlab.local/contracts/data_quality_report.schema.json",
+  "title": "DataQualityReport",
+  "description": "Engine 01 output. Result of automated data-quality checks on a dataset or live feed.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "report_id",
+    "instrument",
+    "dataset_kind",
+    "timeframe",
+    "time_range",
+    "checked_at",
+    "status",
+    "checks",
+    "gaps",
+    "expected_rows",
+    "observed_rows",
+    "duplicate_count",
+    "missing_count",
+    "outlier_count",
+    "malformed_count",
+    "stale",
+    "max_timestamp_drift_ms",
+    "dataset",
+    "provenance"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0",
+      "default": "1.0.0"
+    },
+    "report_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "instrument": {
+      "$ref": "common.schema.json#/$defs/InstrumentRef"
+    },
+    "dataset_kind": {
+      "type": "string"
+    },
+    "timeframe": {
+      "anyOf": [
+        {
+          "$ref": "common.schema.json#/$defs/Timeframe"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "time_range": {
+      "$ref": "common.schema.json#/$defs/TimeRange"
+    },
+    "checked_at": {
+      "$ref": "common.schema.json#/$defs/UtcTimestamp"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "pass",
+        "warn",
+        "fail"
+      ]
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "check",
+          "status",
+          "severity",
+          "observed_count",
+          "details",
+          "examples"
+        ],
+        "properties": {
+          "check": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pass",
+              "warn",
+              "fail"
+            ]
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "info",
+              "warning",
+              "error",
+              "critical"
+            ]
+          },
+          "observed_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "details": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "examples": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "gaps": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/TimeRange"
+      }
+    },
+    "expected_rows": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "observed_rows": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "duplicate_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "missing_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "outlier_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "malformed_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "stale": {
+      "type": "boolean"
+    },
+    "max_timestamp_drift_ms": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "dataset": {
+      "anyOf": [
+        {
+          "$ref": "common.schema.json#/$defs/DatasetRef"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "provenance": {
+      "$ref": "common.schema.json#/$defs/Provenance"
+    }
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://quantlab.local/contracts/market_data_reference.schema.json",
+  "title": "MarketDataReference",
+  "description": "Engine 01 output. Immutable reference to a validated historical market dataset (candles, trades, order book, derivatives). Covers CandleDatasetReference and TradeDatasetReference via dataset_kind.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "reference_id",
+    "dataset",
+    "dataset_kind",
+    "instrument",
+    "time_range",
+    "row_count",
+    "provenance"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0",
+      "default": "1.0.0"
+    },
+    "reference_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "dataset": {
+      "$ref": "common.schema.json#/$defs/DatasetRef"
+    },
+    "dataset_kind": {
+      "type": "string",
+      "enum": [
+        "candles",
+        "agg_trades",
+        "trades",
+        "order_book_snapshots",
+        "order_book_depth",
+        "funding_rates",
+        "open_interest",
+        "liquidations",
+        "mark_price",
+        "premium_index"
+      ]
+    },
+    "instrument": {
+      "$ref": "common.schema.json#/$defs/InstrumentRef"
+    },
+    "timeframe": {
+      "anyOf": [
+        {
+          "$ref": "common.schema.json#/$defs/Timeframe"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "time_range": {
+      "$ref": "common.schema.json#/$defs/TimeRange"
+    },
+    "row_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "quality_report_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "provenance": {
+      "$ref": "common.schema.json#/$defs/Provenance"
+    }
+  }
+}

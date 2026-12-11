@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://quantlab.local/contracts/research_feedback_task.schema.json",
+  "title": "ResearchFeedbackTask",
+  "description": "Engine 07 output consumed by Engines 03/05/06. Research task created from execution deviations.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "task_id",
+    "source_type",
+    "source_id",
+    "strategy",
+    "title",
+    "description",
+    "priority",
+    "target_engine",
+    "status",
+    "provenance"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0",
+      "default": "1.0.0"
+    },
+    "task_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_type": {
+      "type": "string",
+      "enum": [
+        "strategy_health",
+        "execution_quality",
+        "trade_outcome",
+        "data_quality",
+        "manual"
+      ]
+    },
+    "source_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "strategy": {
+      "anyOf": [
+        {
+          "$ref": "common.schema.json#/$defs/StrategyRef"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "description": {
+      "type": "string"
+    },
+    "priority": {
+      "type": "string",
+      "enum": [
+        "low",
+        "medium",
+        "high"
+      ]
+    },
+    "target_engine": {
+      "type": "string",
+      "enum": [
+        "engine03",
+        "engine05",
+        "engine06"
+      ]
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "open",
+        "in_progress",
+        "done",
+        "wont_do"
+      ]
+    },
+    "provenance": {
+      "$ref": "common.schema.json#/$defs/Provenance"
+    }
+  }
+}

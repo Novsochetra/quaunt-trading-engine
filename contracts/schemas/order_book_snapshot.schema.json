@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://quantlab.local/contracts/order_book_snapshot.schema.json",
+  "title": "OrderBookSnapshot",
+  "description": "Engine 01 output. Point-in-time order book with sequence-validation status.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "snapshot_id",
+    "instrument",
+    "exchange_time",
+    "receive_time",
+    "last_update_id",
+    "depth_limit",
+    "bids",
+    "asks",
+    "sequence_status",
+    "sampling_interval_ms",
+    "provenance"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0",
+      "default": "1.0.0"
+    },
+    "snapshot_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "instrument": {
+      "$ref": "common.schema.json#/$defs/InstrumentRef"
+    },
+    "exchange_time": {
+      "anyOf": [
+        {
+          "$ref": "common.schema.json#/$defs/UtcTimestamp"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "receive_time": {
+      "$ref": "common.schema.json#/$defs/UtcTimestamp"
+    },
+    "last_update_id": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "depth_limit": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "bids": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "$ref": "common.schema.json#/$defs/DecimalString"
+          },
+          {
+            "$ref": "common.schema.json#/$defs/DecimalString"
+          }
+        ],
+        "minItems": 2,
+        "maxItems": 2
+      },
+      "description": "[price, quantity], best first"
+    },
+    "asks": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "$ref": "common.schema.json#/$defs/DecimalString"
+          },
+          {
+            "$ref": "common.schema.json#/$defs/DecimalString"
+          }
+        ],
+        "minItems": 2,
+        "maxItems": 2
+      },
+      "description": "[price, quantity], best first"
+    },
+    "sequence_status": {
+      "type": "string",
+      "enum": [
+        "in_sync",
+        "resynced",
+        "gap_detected"
+      ]
+    },
+    "sampling_interval_ms": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "provenance": {
+      "$ref": "common.schema.json#/$defs/Provenance"
+    }
+  }
+}

@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://quantlab.local/contracts/execution_quality_report.schema.json",
+  "title": "ExecutionQualityReport",
+  "description": "Engine 07 output. Expected vs observed execution costs.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "report_id",
+    "strategy",
+    "mode",
+    "period",
+    "order_count",
+    "fill_rate",
+    "avg_slippage_bps",
+    "expected_slippage_bps",
+    "avg_fee_bps",
+    "avg_latency_ms",
+    "rejections",
+    "notes",
+    "provenance"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0",
+      "default": "1.0.0"
+    },
+    "report_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "strategy": {
+      "$ref": "common.schema.json#/$defs/StrategyRef"
+    },
+    "mode": {
+      "type": "string",
+      "enum": [
+        "paper",
+        "live"
+      ]
+    },
+    "period": {
+      "$ref": "common.schema.json#/$defs/TimeRange"
+    },
+    "order_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "fill_rate": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "avg_slippage_bps": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "expected_slippage_bps": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "avg_fee_bps": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "avg_latency_ms": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "rejections": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "provenance": {
+      "$ref": "common.schema.json#/$defs/Provenance"
+    }
+  }
+}

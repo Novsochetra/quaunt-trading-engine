@@ -1,0 +1,118 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://quantlab.local/contracts/strategy_health_report.schema.json",
+  "title": "StrategyHealthReport",
+  "description": "Engine 07 output. Live/paper performance vs validated expectations.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "report_id",
+    "strategy",
+    "mode",
+    "period",
+    "observed_metrics",
+    "expected_metrics",
+    "status",
+    "deviations",
+    "recommended_action",
+    "provenance"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0",
+      "default": "1.0.0"
+    },
+    "report_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "strategy": {
+      "$ref": "common.schema.json#/$defs/StrategyRef"
+    },
+    "mode": {
+      "type": "string",
+      "enum": [
+        "paper",
+        "live"
+      ]
+    },
+    "period": {
+      "$ref": "common.schema.json#/$defs/TimeRange"
+    },
+    "observed_metrics": {
+      "$ref": "common.schema.json#/$defs/PerformanceMetrics"
+    },
+    "expected_metrics": {
+      "anyOf": [
+        {
+          "$ref": "common.schema.json#/$defs/PerformanceMetrics"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "healthy",
+        "watch",
+        "degraded",
+        "halted"
+      ]
+    },
+    "deviations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "metric",
+          "expected",
+          "observed",
+          "z_score",
+          "message"
+        ],
+        "properties": {
+          "metric": {
+            "type": "string"
+          },
+          "expected": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "observed": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "z_score": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "recommended_action": {
+      "type": "string",
+      "enum": [
+        "none",
+        "investigate",
+        "pause",
+        "retire"
+      ]
+    },
+    "provenance": {
+      "$ref": "common.schema.json#/$defs/Provenance"
+    }
+  }
+}

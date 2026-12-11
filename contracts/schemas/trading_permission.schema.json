@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://quantlab.local/contracts/trading_permission.schema.json",
+  "title": "TradingPermission",
+  "description": "Engine 06 output consumed by Engine 07. Permission for one exact strategy version to trade in one mode.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "permission_id",
+    "strategy",
+    "mode",
+    "instrument",
+    "granted_at",
+    "expires_at",
+    "risk_policy_id",
+    "risk_policy_version",
+    "max_position_notional_quote",
+    "max_leverage",
+    "approval_id",
+    "revoked",
+    "revoked_at",
+    "revoked_reason",
+    "provenance"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0",
+      "default": "1.0.0"
+    },
+    "permission_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "strategy": {
+      "$ref": "common.schema.json#/$defs/StrategyRef"
+    },
+    "mode": {
+      "type": "string",
+      "enum": [
+        "paper",
+        "live"
+      ]
+    },
+    "instrument": {
+      "$ref": "common.schema.json#/$defs/InstrumentRef"
+    },
+    "granted_at": {
+      "$ref": "common.schema.json#/$defs/UtcTimestamp"
+    },
+    "expires_at": {
+      "anyOf": [
+        {
+          "$ref": "common.schema.json#/$defs/UtcTimestamp"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "risk_policy_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "risk_policy_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "max_position_notional_quote": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "max_leverage": {
+      "type": "number",
+      "minimum": 1
+    },
+    "approval_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "revoked": {
+      "type": "boolean"
+    },
+    "revoked_at": {
+      "anyOf": [
+        {
+          "$ref": "common.schema.json#/$defs/UtcTimestamp"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "revoked_reason": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "provenance": {
+      "$ref": "common.schema.json#/$defs/Provenance"
+    }
+  }
+}

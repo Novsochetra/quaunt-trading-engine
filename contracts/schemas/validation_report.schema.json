@@ -1,0 +1,321 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://quantlab.local/contracts/validation_report.schema.json",
+  "title": "ValidationReport",
+  "description": "Engine 06 output. Independent validation outcome for one strategy version.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "report_id",
+    "request_id",
+    "strategy",
+    "target_stage",
+    "decision",
+    "gates",
+    "in_sample_metrics",
+    "out_of_sample_metrics",
+    "walk_forward_folds",
+    "regime_breakdown",
+    "cost_stress",
+    "parameter_sensitivity",
+    "leakage_checks",
+    "validated_code_commit",
+    "random_seed",
+    "provenance"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0",
+      "default": "1.0.0"
+    },
+    "report_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "request_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "strategy": {
+      "$ref": "common.schema.json#/$defs/StrategyRef"
+    },
+    "target_stage": {
+      "$ref": "common.schema.json#/$defs/StrategyStage"
+    },
+    "decision": {
+      "type": "string",
+      "enum": [
+        "pass",
+        "fail",
+        "needs_more_research"
+      ]
+    },
+    "gates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "gate",
+          "passed",
+          "metric",
+          "value",
+          "threshold",
+          "comparator",
+          "details"
+        ],
+        "properties": {
+          "gate": {
+            "type": "string"
+          },
+          "passed": {
+            "type": "boolean"
+          },
+          "metric": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "value": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "threshold": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "comparator": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  ">",
+                  ">=",
+                  "<",
+                  "<=",
+                  "=="
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "details": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "minItems": 1
+    },
+    "in_sample_metrics": {
+      "$ref": "common.schema.json#/$defs/PerformanceMetrics"
+    },
+    "out_of_sample_metrics": {
+      "anyOf": [
+        {
+          "$ref": "common.schema.json#/$defs/PerformanceMetrics"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "walk_forward_folds": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "fold",
+          "train",
+          "test",
+          "metrics"
+        ],
+        "properties": {
+          "fold": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "train": {
+            "$ref": "common.schema.json#/$defs/TimeRange"
+          },
+          "test": {
+            "$ref": "common.schema.json#/$defs/TimeRange"
+          },
+          "metrics": {
+            "$ref": "common.schema.json#/$defs/PerformanceMetrics"
+          }
+        }
+      }
+    },
+    "regime_breakdown": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "regime_label",
+          "metrics"
+        ],
+        "properties": {
+          "regime_label": {
+            "type": "string"
+          },
+          "metrics": {
+            "$ref": "common.schema.json#/$defs/PerformanceMetrics"
+          }
+        }
+      }
+    },
+    "cost_stress": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "multiplier",
+          "metrics"
+        ],
+        "properties": {
+          "multiplier": {
+            "type": "number"
+          },
+          "metrics": {
+            "$ref": "common.schema.json#/$defs/PerformanceMetrics"
+          }
+        }
+      }
+    },
+    "parameter_sensitivity": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "parameter",
+          "values",
+          "metric",
+          "results"
+        ],
+        "properties": {
+          "parameter": {
+            "type": "string"
+          },
+          "values": {
+            "type": "array",
+            "items": {
+              "type": [
+                "number",
+                "integer",
+                "string",
+                "boolean"
+              ]
+            }
+          },
+          "metric": {
+            "type": "string"
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "leakage_checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "gate",
+          "passed",
+          "metric",
+          "value",
+          "threshold",
+          "comparator",
+          "details"
+        ],
+        "properties": {
+          "gate": {
+            "type": "string"
+          },
+          "passed": {
+            "type": "boolean"
+          },
+          "metric": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "value": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "threshold": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "comparator": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  ">",
+                  ">=",
+                  "<",
+                  "<=",
+                  "=="
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "details": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "validated_code_commit": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "random_seed": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "provenance": {
+      "$ref": "common.schema.json#/$defs/Provenance"
+    }
+  }
+}

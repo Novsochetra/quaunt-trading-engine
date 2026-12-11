@@ -1,0 +1,168 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://quantlab.local/contracts/market_regime.schema.json",
+  "title": "MarketRegime",
+  "description": "Engine 04 output. Regime classification for one closed candle, using only information available at feature_timestamp.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "regime_id",
+    "instrument",
+    "timeframe",
+    "feature_timestamp",
+    "classified_at",
+    "regime_label",
+    "trend_state",
+    "volatility_state",
+    "momentum_state",
+    "liquidity_state",
+    "derivatives_positioning",
+    "confidence",
+    "confidence_calibrated",
+    "model",
+    "features",
+    "provenance"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0",
+      "default": "1.0.0"
+    },
+    "regime_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "instrument": {
+      "$ref": "common.schema.json#/$defs/InstrumentRef"
+    },
+    "timeframe": {
+      "$ref": "common.schema.json#/$defs/Timeframe"
+    },
+    "feature_timestamp": {
+      "$ref": "common.schema.json#/$defs/UtcTimestamp",
+      "description": "Close time of the last candle whose data was used."
+    },
+    "classified_at": {
+      "$ref": "common.schema.json#/$defs/UtcTimestamp"
+    },
+    "regime_label": {
+      "type": "string",
+      "enum": [
+        "bullish_low_vol",
+        "bullish_high_vol",
+        "bearish_low_vol",
+        "bearish_high_vol",
+        "sideways_low_vol",
+        "sideways_high_vol",
+        "unknown"
+      ]
+    },
+    "trend_state": {
+      "type": "string",
+      "enum": [
+        "bullish",
+        "bearish",
+        "neutral",
+        "unknown"
+      ]
+    },
+    "volatility_state": {
+      "type": "string",
+      "enum": [
+        "low",
+        "normal",
+        "high",
+        "unknown"
+      ]
+    },
+    "momentum_state": {
+      "type": "string",
+      "enum": [
+        "positive",
+        "negative",
+        "neutral",
+        "unknown"
+      ]
+    },
+    "liquidity_state": {
+      "type": "string",
+      "enum": [
+        "healthy",
+        "thin",
+        "stressed",
+        "unavailable"
+      ]
+    },
+    "derivatives_positioning": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "funding_rate_zscore",
+        "open_interest_change_pct",
+        "status"
+      ],
+      "properties": {
+        "funding_rate_zscore": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "open_interest_change_pct": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "status": {
+          "$ref": "common.schema.json#/$defs/FieldStatus"
+        }
+      }
+    },
+    "confidence": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "confidence_calibrated": {
+      "type": "boolean"
+    },
+    "model": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "model_id",
+        "model_version",
+        "model_type"
+      ],
+      "properties": {
+        "model_id": {
+          "type": "string"
+        },
+        "model_version": {
+          "$ref": "common.schema.json#/$defs/SemVer"
+        },
+        "model_type": {
+          "type": "string",
+          "enum": [
+            "rule_based",
+            "kmeans",
+            "gmm",
+            "hmm"
+          ]
+        }
+      }
+    },
+    "features": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/MetricValue"
+      }
+    },
+    "provenance": {
+      "$ref": "common.schema.json#/$defs/Provenance"
+    }
+  }
+}

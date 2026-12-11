@@ -1,0 +1,197 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://quantlab.local/contracts/experiment_result.schema.json",
+  "title": "ExperimentResult",
+  "description": "Engine 03 output. Results of one reproducible experiment run. Failed runs are retained.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "result_id",
+    "experiment_id",
+    "run_id",
+    "code_commit",
+    "started_at",
+    "finished_at",
+    "status",
+    "error",
+    "sample_size",
+    "tests",
+    "warnings",
+    "artifacts",
+    "dataset_hashes",
+    "provenance"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0",
+      "default": "1.0.0"
+    },
+    "result_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "experiment_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "run_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "code_commit": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "started_at": {
+      "$ref": "common.schema.json#/$defs/UtcTimestamp"
+    },
+    "finished_at": {
+      "$ref": "common.schema.json#/$defs/UtcTimestamp"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "completed",
+        "failed"
+      ]
+    },
+    "error": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "sample_size": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "tests": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "horizon_bars",
+          "statistic",
+          "p_value",
+          "p_value_adjusted",
+          "effect_size",
+          "effect_size_name",
+          "ci_low",
+          "ci_high",
+          "ci_level",
+          "n_treatment",
+          "n_baseline",
+          "treatment_mean",
+          "baseline_mean",
+          "significant_after_correction"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "horizon_bars": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "statistic": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "p_value": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "p_value_adjusted": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "effect_size": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "effect_size_name": {
+            "type": "string"
+          },
+          "ci_low": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "ci_high": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "ci_level": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "n_treatment": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "n_baseline": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "treatment_mean": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "baseline_mean": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "significant_after_correction": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "artifacts": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/SourceRef"
+      }
+    },
+    "dataset_hashes": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/Sha256"
+      }
+    },
+    "provenance": {
+      "$ref": "common.schema.json#/$defs/Provenance"
+    }
+  }
+}

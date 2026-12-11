@@ -1,0 +1,127 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://quantlab.local/contracts/hypothesis.schema.json",
+  "title": "Hypothesis",
+  "description": "Engine 03 output. A falsifiable, measurable hypothesis.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "hypothesis_id",
+    "question_id",
+    "statement",
+    "null_hypothesis",
+    "alternative_hypothesis",
+    "variables",
+    "horizons",
+    "expected_direction",
+    "falsification_criteria",
+    "status",
+    "origin",
+    "ai_output_id",
+    "review_status",
+    "provenance"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0",
+      "default": "1.0.0"
+    },
+    "hypothesis_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "question_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "statement": {
+      "type": "string",
+      "minLength": 1
+    },
+    "null_hypothesis": {
+      "type": "string",
+      "minLength": 1
+    },
+    "alternative_hypothesis": {
+      "type": "string",
+      "minLength": 1
+    },
+    "variables": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "definition",
+          "feature_ref"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "definition": {
+            "type": "string"
+          },
+          "feature_ref": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "minItems": 1
+    },
+    "horizons": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1
+    },
+    "expected_direction": {
+      "type": "string",
+      "enum": [
+        "positive",
+        "negative",
+        "two_sided"
+      ]
+    },
+    "falsification_criteria": {
+      "type": "string",
+      "minLength": 1
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "proposed",
+        "testing",
+        "accepted",
+        "rejected",
+        "inconclusive"
+      ]
+    },
+    "origin": {
+      "type": "string",
+      "enum": [
+        "human",
+        "ai",
+        "system"
+      ]
+    },
+    "ai_output_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "review_status": {
+      "$ref": "common.schema.json#/$defs/ReviewStatus"
+    },
+    "provenance": {
+      "$ref": "common.schema.json#/$defs/Provenance"
+    }
+  }
+}

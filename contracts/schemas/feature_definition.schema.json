@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://quantlab.local/contracts/feature_definition.schema.json",
+  "title": "FeatureDefinition",
+  "description": "Versioned, documented formula for a derived metric or feature. Any change to the formula requires a new version.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "name",
+    "version",
+    "description",
+    "formula",
+    "inputs",
+    "unit",
+    "lookback_bars",
+    "uses_only_closed_bars",
+    "code_ref",
+    "provenance"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0",
+      "default": "1.0.0"
+    },
+    "name": {
+      "type": "string",
+      "pattern": "^[a-z0-9_]+$"
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "description": {
+      "type": "string"
+    },
+    "formula": {
+      "type": "string",
+      "description": "Precise formula in plain text/LaTeX-like notation."
+    },
+    "inputs": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "unit": {
+      "type": "string"
+    },
+    "lookback_bars": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "uses_only_closed_bars": {
+      "const": true,
+      "default": true
+    },
+    "code_ref": {
+      "type": "string"
+    },
+    "provenance": {
+      "$ref": "common.schema.json#/$defs/Provenance"
+    }
+  }
+}

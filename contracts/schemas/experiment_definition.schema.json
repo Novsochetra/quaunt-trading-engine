@@ -1,0 +1,153 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://quantlab.local/contracts/experiment_definition.schema.json",
+  "title": "ExperimentDefinition",
+  "description": "Engine 03 output. Fully reproducible specification of an experiment.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "experiment_id",
+    "hypothesis_id",
+    "method",
+    "datasets",
+    "instrument",
+    "timeframe",
+    "time_range",
+    "feature_refs",
+    "condition",
+    "label_definition",
+    "horizons_bars",
+    "baseline",
+    "statistical_test",
+    "overlap_handling",
+    "random_seed",
+    "code_ref",
+    "provenance"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0",
+      "default": "1.0.0"
+    },
+    "experiment_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "hypothesis_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "method": {
+      "type": "string",
+      "enum": [
+        "conditional_forward_returns",
+        "event_study",
+        "regression",
+        "correlation",
+        "classification_baseline",
+        "regime_conditional",
+        "other"
+      ]
+    },
+    "datasets": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/DatasetRef"
+      },
+      "minItems": 1
+    },
+    "instrument": {
+      "$ref": "common.schema.json#/$defs/InstrumentRef"
+    },
+    "timeframe": {
+      "$ref": "common.schema.json#/$defs/Timeframe"
+    },
+    "time_range": {
+      "$ref": "common.schema.json#/$defs/TimeRange"
+    },
+    "feature_refs": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9_]+@\\d+$"
+      }
+    },
+    "condition": {
+      "type": "string",
+      "description": "Deterministic condition expression defining the treatment set."
+    },
+    "label_definition": {
+      "type": "string"
+    },
+    "horizons_bars": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "minItems": 1
+    },
+    "baseline": {
+      "type": "string"
+    },
+    "statistical_test": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "alpha",
+        "alternative",
+        "multiple_testing_correction"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "alpha": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 0.5
+        },
+        "alternative": {
+          "type": "string",
+          "enum": [
+            "two-sided",
+            "greater",
+            "less"
+          ]
+        },
+        "multiple_testing_correction": {
+          "type": "string",
+          "enum": [
+            "none",
+            "bonferroni",
+            "holm",
+            "benjamini_hochberg"
+          ]
+        }
+      }
+    },
+    "overlap_handling": {
+      "type": "string",
+      "enum": [
+        "non_overlapping",
+        "newey_west",
+        "block_bootstrap",
+        "none"
+      ]
+    },
+    "random_seed": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "code_ref": {
+      "type": "string"
+    },
+    "provenance": {
+      "$ref": "common.schema.json#/$defs/Provenance"
+    }
+  }
+}

@@ -1,0 +1,72 @@
+[project]
+name = "quantlab"
+version = "0.1.0"
+description = "AI Quant Research & Trading Lab - quantitative core (research, data, validation, risk, paper execution)"
+requires-python = ">=3.12"
+dependencies = [
+  "polars>=1.0",
+  "pyarrow>=17",
+  "numpy>=2.0",
+  "scipy>=1.13",
+  "statsmodels>=0.14",
+  "scikit-learn>=1.5",
+  "pydantic>=2.7",
+  "psycopg[binary]>=3.2",
+  "httpx>=0.27",
+  "jsonschema>=4.23",
+  "defusedxml>=0.7",
+]
+
+[project.optional-dependencies]
+ai = ["anthropic>=0.40"]
+
+[dependency-groups]
+dev = [
+  "pytest>=8",
+  "ruff>=0.6",
+  "mypy>=1.11",
+  "datamodel-code-generator>=0.26",
+  "hypothesis>=6.100",
+]
+
+[project.scripts]
+quantlab = "quantlab.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/quantlab"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+markers = [
+  "integration: requires PostgreSQL (QUANTLAB_TEST_DATABASE_URL)",
+  "network: requires outbound network access to external data sources (opt-in via QUANTLAB_NETWORK_TESTS=1)",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["src/quantlab/contracts/generated"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "N", "SIM", "RUF", "DTZ", "PL"]
+ignore = ["E501", "UP047", "UP046", "PLR0913", "PLR2004", "PLR0911", "PLR0912", "PLR0915", "RUF001", "RUF002", "RUF003"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+plugins = ["pydantic.mypy"]
+exclude = ["src/quantlab/contracts/generated/"]
+mypy_path = "src"
+
+[[tool.mypy.overrides]]
+module = ["scipy.*", "statsmodels.*", "sklearn.*", "pyarrow.*", "defusedxml.*", "jsonschema.*", "anthropic.*"]
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = ["quantlab.contracts.generated.*"]
+ignore_errors = true

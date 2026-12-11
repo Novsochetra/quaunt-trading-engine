@@ -1,0 +1,130 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://quantlab.local/contracts/trade_outcome.schema.json",
+  "title": "TradeOutcome",
+  "description": "Engine 07 output. Round-trip trade outcome with full cost attribution. Feeds research.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "outcome_id",
+    "strategy",
+    "mode",
+    "instrument",
+    "direction",
+    "entry_time",
+    "exit_time",
+    "entry_price",
+    "exit_price",
+    "quantity",
+    "gross_pnl_quote",
+    "fees_quote",
+    "slippage_quote",
+    "funding_quote",
+    "net_pnl_quote",
+    "return_pct",
+    "holding_bars",
+    "regime_label_at_entry",
+    "exit_reason",
+    "signal_ids",
+    "order_ids",
+    "provenance"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0",
+      "default": "1.0.0"
+    },
+    "outcome_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "strategy": {
+      "$ref": "common.schema.json#/$defs/StrategyRef"
+    },
+    "mode": {
+      "$ref": "common.schema.json#/$defs/TradingMode"
+    },
+    "instrument": {
+      "$ref": "common.schema.json#/$defs/InstrumentRef"
+    },
+    "direction": {
+      "type": "string",
+      "enum": [
+        "long",
+        "short"
+      ]
+    },
+    "entry_time": {
+      "$ref": "common.schema.json#/$defs/UtcTimestamp"
+    },
+    "exit_time": {
+      "$ref": "common.schema.json#/$defs/UtcTimestamp"
+    },
+    "entry_price": {
+      "$ref": "common.schema.json#/$defs/DecimalString"
+    },
+    "exit_price": {
+      "$ref": "common.schema.json#/$defs/DecimalString"
+    },
+    "quantity": {
+      "$ref": "common.schema.json#/$defs/DecimalString"
+    },
+    "gross_pnl_quote": {
+      "type": "number"
+    },
+    "fees_quote": {
+      "type": "number"
+    },
+    "slippage_quote": {
+      "type": "number"
+    },
+    "funding_quote": {
+      "type": "number"
+    },
+    "net_pnl_quote": {
+      "type": "number"
+    },
+    "return_pct": {
+      "type": "number"
+    },
+    "holding_bars": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "regime_label_at_entry": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "exit_reason": {
+      "type": "string",
+      "enum": [
+        "signal",
+        "stop_loss",
+        "take_profit",
+        "max_holding",
+        "risk_limit",
+        "kill_switch",
+        "manual",
+        "end_of_data"
+      ]
+    },
+    "signal_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "order_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "provenance": {
+      "$ref": "common.schema.json#/$defs/Provenance"
+    }
+  }
+}

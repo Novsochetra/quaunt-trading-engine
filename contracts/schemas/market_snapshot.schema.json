@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://quantlab.local/contracts/market_snapshot.schema.json",
+  "title": "MarketSnapshot",
+  "description": "Engine 01 output. Measured state of an instrument as of the close of the last completed candle.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "snapshot_id",
+    "instrument",
+    "timeframe",
+    "as_of",
+    "last_candle_open_time",
+    "close_price",
+    "metrics",
+    "data_quality_status",
+    "quality_report_id",
+    "source_datasets",
+    "provenance"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0",
+      "default": "1.0.0"
+    },
+    "snapshot_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "instrument": {
+      "$ref": "common.schema.json#/$defs/InstrumentRef"
+    },
+    "timeframe": {
+      "$ref": "common.schema.json#/$defs/Timeframe"
+    },
+    "as_of": {
+      "$ref": "common.schema.json#/$defs/UtcTimestamp",
+      "description": "Close time of the last completed candle used (exclusive end)."
+    },
+    "last_candle_open_time": {
+      "$ref": "common.schema.json#/$defs/UtcTimestamp"
+    },
+    "close_price": {
+      "$ref": "common.schema.json#/$defs/DecimalString"
+    },
+    "metrics": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/MetricValue"
+      }
+    },
+    "data_quality_status": {
+      "type": "string",
+      "enum": [
+        "ok",
+        "degraded",
+        "failed"
+      ]
+    },
+    "quality_report_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "source_datasets": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/DatasetRef"
+      }
+    },
+    "provenance": {
+      "$ref": "common.schema.json#/$defs/Provenance"
+    }
+  }
+}

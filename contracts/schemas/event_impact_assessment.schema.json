@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://quantlab.local/contracts/event_impact_assessment.schema.json",
+  "title": "EventImpactAssessment",
+  "description": "Engine 02 output. AI-assisted assessment. Every field is a HYPOTHESIS for research, not a prediction.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "assessment_id",
+    "event_id",
+    "is_hypothesis",
+    "novelty",
+    "btc_relevance",
+    "transmission_mechanism",
+    "direction_hypothesis",
+    "uncertainty",
+    "confidence_score",
+    "confidence_calibrated",
+    "affected_markets",
+    "ai_output_id",
+    "review_status",
+    "provenance"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0",
+      "default": "1.0.0"
+    },
+    "assessment_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "event_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "is_hypothesis": {
+      "const": true,
+      "default": true
+    },
+    "novelty": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "btc_relevance": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "transmission_mechanism": {
+      "type": "string"
+    },
+    "direction_hypothesis": {
+      "type": "string",
+      "enum": [
+        "bullish",
+        "bearish",
+        "ambiguous",
+        "none"
+      ]
+    },
+    "uncertainty": {
+      "type": "string",
+      "enum": [
+        "low",
+        "medium",
+        "high"
+      ]
+    },
+    "confidence_score": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "confidence_calibrated": {
+      "const": false,
+      "default": false,
+      "description": "LLM scores are uncalibrated model scores."
+    },
+    "affected_markets": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "ai_output_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "review_status": {
+      "$ref": "common.schema.json#/$defs/ReviewStatus"
+    },
+    "provenance": {
+      "$ref": "common.schema.json#/$defs/Provenance"
+    }
+  }
+}

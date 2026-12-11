@@ -1,0 +1,122 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://quantlab.local/contracts/research_critique.schema.json",
+  "title": "ResearchCritique",
+  "description": "Engine 03 output. Independent critique of a hypothesis, experiment or finding.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "critique_id",
+    "target_type",
+    "target_id",
+    "issues",
+    "overall",
+    "critic",
+    "ai_output_id",
+    "review_status",
+    "provenance"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0",
+      "default": "1.0.0"
+    },
+    "critique_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "target_type": {
+      "type": "string",
+      "enum": [
+        "hypothesis",
+        "experiment",
+        "result",
+        "finding",
+        "strategy"
+      ]
+    },
+    "target_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "category",
+          "severity",
+          "description",
+          "suggested_check"
+        ],
+        "properties": {
+          "category": {
+            "type": "string",
+            "enum": [
+              "leakage",
+              "lookahead",
+              "confounder",
+              "multiple_testing",
+              "sample_size",
+              "overfitting",
+              "overlapping_samples",
+              "data_quality",
+              "regime_dependence",
+              "alternative_explanation",
+              "causality_claim",
+              "other"
+            ]
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "info",
+              "minor",
+              "major",
+              "blocking"
+            ]
+          },
+          "description": {
+            "type": "string"
+          },
+          "suggested_check": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "overall": {
+      "type": "string",
+      "enum": [
+        "no_blocking_issues",
+        "needs_revision",
+        "blocking"
+      ]
+    },
+    "critic": {
+      "type": "string",
+      "enum": [
+        "deterministic",
+        "ai",
+        "human"
+      ]
+    },
+    "ai_output_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "review_status": {
+      "$ref": "common.schema.json#/$defs/ReviewStatus"
+    },
+    "provenance": {
+      "$ref": "common.schema.json#/$defs/Provenance"
+    }
+  }
+}

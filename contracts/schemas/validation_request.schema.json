@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://quantlab.local/contracts/validation_request.schema.json",
+  "title": "ValidationRequest",
+  "description": "Engine 06 input. Request to validate a strategy version for a target stage.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "request_id",
+    "strategy",
+    "target_stage",
+    "datasets",
+    "in_sample",
+    "out_of_sample",
+    "walk_forward",
+    "cost_stress_multipliers",
+    "requested_by",
+    "provenance"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0",
+      "default": "1.0.0"
+    },
+    "request_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "strategy": {
+      "$ref": "common.schema.json#/$defs/StrategyRef"
+    },
+    "target_stage": {
+      "$ref": "common.schema.json#/$defs/StrategyStage"
+    },
+    "datasets": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/DatasetRef"
+      },
+      "minItems": 1
+    },
+    "in_sample": {
+      "$ref": "common.schema.json#/$defs/TimeRange"
+    },
+    "out_of_sample": {
+      "$ref": "common.schema.json#/$defs/TimeRange"
+    },
+    "walk_forward": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "train_bars",
+            "test_bars",
+            "step_bars",
+            "embargo_bars"
+          ],
+          "properties": {
+            "train_bars": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "test_bars": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "step_bars": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "embargo_bars": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "cost_stress_multipliers": {
+      "type": "array",
+      "items": {
+        "type": "number",
+        "minimum": 1
+      }
+    },
+    "requested_by": {
+      "$ref": "common.schema.json#/$defs/Actor"
+    },
+    "provenance": {
+      "$ref": "common.schema.json#/$defs/Provenance"
+    }
+  }
+}

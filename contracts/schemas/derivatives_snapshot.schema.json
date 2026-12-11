@@ -1,0 +1,194 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://quantlab.local/contracts/derivatives_snapshot.schema.json",
+  "title": "DerivativesSnapshot",
+  "description": "Engine 01 output. Perpetual-futures positioning data with explicit availability status per field.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "snapshot_id",
+    "instrument",
+    "as_of",
+    "funding_rate",
+    "open_interest",
+    "mark_price",
+    "index_price",
+    "basis_bps",
+    "liquidations",
+    "provenance"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0",
+      "default": "1.0.0"
+    },
+    "snapshot_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "instrument": {
+      "$ref": "common.schema.json#/$defs/InstrumentRef"
+    },
+    "as_of": {
+      "$ref": "common.schema.json#/$defs/UtcTimestamp"
+    },
+    "funding_rate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "value",
+        "funding_time",
+        "status"
+      ],
+      "properties": {
+        "value": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "funding_time": {
+          "anyOf": [
+            {
+              "$ref": "common.schema.json#/$defs/UtcTimestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "status": {
+          "$ref": "common.schema.json#/$defs/FieldStatus"
+        }
+      }
+    },
+    "open_interest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "value_base",
+        "value_quote",
+        "observed_at",
+        "status"
+      ],
+      "properties": {
+        "value_base": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "value_quote": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "observed_at": {
+          "anyOf": [
+            {
+              "$ref": "common.schema.json#/$defs/UtcTimestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "status": {
+          "$ref": "common.schema.json#/$defs/FieldStatus"
+        }
+      }
+    },
+    "mark_price": {
+      "anyOf": [
+        {
+          "$ref": "common.schema.json#/$defs/DecimalString"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "index_price": {
+      "anyOf": [
+        {
+          "$ref": "common.schema.json#/$defs/DecimalString"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "basis_bps": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "value",
+        "spot_reference_time",
+        "status"
+      ],
+      "properties": {
+        "value": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "spot_reference_time": {
+          "anyOf": [
+            {
+              "$ref": "common.schema.json#/$defs/UtcTimestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "status": {
+          "$ref": "common.schema.json#/$defs/FieldStatus"
+        }
+      }
+    },
+    "liquidations": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "long_quote",
+        "short_quote",
+        "window",
+        "status"
+      ],
+      "properties": {
+        "long_quote": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "short_quote": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "window": {
+          "anyOf": [
+            {
+              "$ref": "common.schema.json#/$defs/TimeRange"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "status": {
+          "$ref": "common.schema.json#/$defs/FieldStatus"
+        }
+      }
+    },
+    "provenance": {
+      "$ref": "common.schema.json#/$defs/Provenance"
+    }
+  }
+}

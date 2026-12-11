@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://quantlab.local/contracts/backtest_request.schema.json",
+  "title": "BacktestRequest",
+  "description": "Engine 05 output. Request to backtest an exact strategy version under explicit assumptions.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "request_id",
+    "strategy",
+    "datasets",
+    "time_range",
+    "cost_assumptions",
+    "initial_capital_quote",
+    "engine",
+    "parameter_overrides",
+    "random_seed",
+    "provenance"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0",
+      "default": "1.0.0"
+    },
+    "request_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "strategy": {
+      "$ref": "common.schema.json#/$defs/StrategyRef"
+    },
+    "datasets": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/DatasetRef"
+      },
+      "minItems": 1
+    },
+    "time_range": {
+      "$ref": "common.schema.json#/$defs/TimeRange"
+    },
+    "cost_assumptions": {
+      "$ref": "common.schema.json#/$defs/CostAssumptions"
+    },
+    "initial_capital_quote": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "engine": {
+      "type": "string",
+      "enum": [
+        "vectorized",
+        "event_driven"
+      ]
+    },
+    "parameter_overrides": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "value",
+          "rationale",
+          "research_ref"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "value": {
+            "type": [
+              "number",
+              "integer",
+              "string",
+              "boolean"
+            ]
+          },
+          "rationale": {
+            "type": "string",
+            "minLength": 1
+          },
+          "research_ref": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "random_seed": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "provenance": {
+      "$ref": "common.schema.json#/$defs/Provenance"
+    }
+  }
+}

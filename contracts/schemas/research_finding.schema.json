@@ -1,0 +1,115 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://quantlab.local/contracts/research_finding.schema.json",
+  "title": "ResearchFinding",
+  "description": "Engine 03 output. Conclusion about a hypothesis. Never auto-accepted from AI text; 'decided_by' must be human or deterministic rule.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "finding_id",
+    "hypothesis_id",
+    "experiment_result_ids",
+    "conclusion",
+    "summary",
+    "evidence_type",
+    "limitations",
+    "periods_tested",
+    "regimes_tested",
+    "critique_ids",
+    "decided_by",
+    "review_status",
+    "provenance"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0",
+      "default": "1.0.0"
+    },
+    "finding_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "hypothesis_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "experiment_result_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1
+    },
+    "conclusion": {
+      "type": "string",
+      "enum": [
+        "accepted",
+        "rejected",
+        "inconclusive"
+      ]
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 1
+    },
+    "evidence_type": {
+      "type": "string",
+      "enum": [
+        "correlational",
+        "quasi_experimental"
+      ]
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "periods_tested": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/TimeRange"
+      }
+    },
+    "regimes_tested": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "critique_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "decided_by": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "id"
+      ],
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "human",
+            "rule"
+          ]
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "review_status": {
+      "$ref": "common.schema.json#/$defs/ReviewStatus"
+    },
+    "provenance": {
+      "$ref": "common.schema.json#/$defs/Provenance"
+    }
+  }
+}

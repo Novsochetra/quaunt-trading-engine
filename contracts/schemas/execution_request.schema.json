@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://quantlab.local/contracts/execution_request.schema.json",
+  "title": "ExecutionRequest",
+  "description": "Engine 07. Intent to place an order, created only from a permitted signal.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "request_id",
+    "signal_id",
+    "strategy",
+    "permission_id",
+    "mode",
+    "instrument",
+    "side",
+    "order_type",
+    "quantity",
+    "limit_price",
+    "reduce_only",
+    "idempotency_key",
+    "risk_assessment_id",
+    "created_at",
+    "provenance"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0",
+      "default": "1.0.0"
+    },
+    "request_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "signal_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "strategy": {
+      "$ref": "common.schema.json#/$defs/StrategyRef"
+    },
+    "permission_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "mode": {
+      "type": "string",
+      "enum": [
+        "paper",
+        "live"
+      ]
+    },
+    "instrument": {
+      "$ref": "common.schema.json#/$defs/InstrumentRef"
+    },
+    "side": {
+      "type": "string",
+      "enum": [
+        "buy",
+        "sell"
+      ]
+    },
+    "order_type": {
+      "type": "string",
+      "enum": [
+        "market",
+        "limit"
+      ]
+    },
+    "quantity": {
+      "$ref": "common.schema.json#/$defs/DecimalString"
+    },
+    "limit_price": {
+      "anyOf": [
+        {
+          "$ref": "common.schema.json#/$defs/DecimalString"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "reduce_only": {
+      "type": "boolean"
+    },
+    "idempotency_key": {
+      "type": "string",
+      "minLength": 1
+    },
+    "risk_assessment_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "created_at": {
+      "$ref": "common.schema.json#/$defs/UtcTimestamp"
+    },
+    "provenance": {
+      "$ref": "common.schema.json#/$defs/Provenance"
+    }
+  }
+}

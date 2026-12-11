@@ -1,0 +1,139 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://quantlab.local/contracts/economic_calendar_event.schema.json",
+  "title": "EconomicCalendarEvent",
+  "description": "Engine 02 output. Scheduled macro release / central bank event with point-in-time values.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "event_id",
+    "name",
+    "country",
+    "category",
+    "importance",
+    "scheduled_time",
+    "release_time",
+    "actual",
+    "consensus",
+    "previous",
+    "unit",
+    "consensus_status",
+    "actual_status",
+    "revision_of",
+    "status",
+    "source_url",
+    "known_at",
+    "provenance"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0",
+      "default": "1.0.0"
+    },
+    "event_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "name": {
+      "type": "string"
+    },
+    "country": {
+      "type": "string"
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "monetary_policy",
+        "macro_release",
+        "institutional_etf",
+        "regulation_legal",
+        "geopolitical",
+        "crypto_ecosystem",
+        "exchange_incident",
+        "hack_exploit",
+        "protocol_development",
+        "bitcoin_network",
+        "cross_market",
+        "other"
+      ]
+    },
+    "importance": {
+      "type": "string",
+      "enum": [
+        "low",
+        "medium",
+        "high"
+      ]
+    },
+    "scheduled_time": {
+      "$ref": "common.schema.json#/$defs/UtcTimestamp"
+    },
+    "release_time": {
+      "anyOf": [
+        {
+          "$ref": "common.schema.json#/$defs/UtcTimestamp"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "actual": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "consensus": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "previous": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "unit": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "consensus_status": {
+      "$ref": "common.schema.json#/$defs/FieldStatus"
+    },
+    "actual_status": {
+      "$ref": "common.schema.json#/$defs/FieldStatus"
+    },
+    "revision_of": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "scheduled",
+        "released",
+        "revised",
+        "cancelled"
+      ]
+    },
+    "source_url": {
+      "type": "string",
+      "format": "uri"
+    },
+    "known_at": {
+      "$ref": "common.schema.json#/$defs/UtcTimestamp",
+      "description": "When this version of the record became known to the system (point-in-time)."
+    },
+    "provenance": {
+      "$ref": "common.schema.json#/$defs/Provenance"
+    }
+  }
+}

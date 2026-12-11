@@ -1,0 +1,115 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://quantlab.local/contracts/source_verification.schema.json",
+  "title": "SourceVerification",
+  "description": "Engine 02 output. Deterministic or human verification of an event's sources. Never produced by an LLM alone.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "verification_id",
+    "event_id",
+    "status",
+    "primary_source_url",
+    "corroborating_urls",
+    "independent_source_count",
+    "conflicting_claims",
+    "method",
+    "verified_by",
+    "checked_at",
+    "notes",
+    "provenance"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0",
+      "default": "1.0.0"
+    },
+    "verification_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "event_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "unverified",
+        "corroborated",
+        "verified_primary",
+        "disputed",
+        "retracted"
+      ]
+    },
+    "primary_source_url": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "uri"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "corroborating_urls": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "format": "uri"
+      }
+    },
+    "independent_source_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "conflicting_claims": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "method": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Rules applied, e.g. 'official_domain_match'."
+    },
+    "verified_by": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "id"
+      ],
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "human",
+            "system"
+          ]
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "checked_at": {
+      "$ref": "common.schema.json#/$defs/UtcTimestamp"
+    },
+    "notes": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "provenance": {
+      "$ref": "common.schema.json#/$defs/Provenance"
+    }
+  }
+}

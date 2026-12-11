@@ -1,0 +1,208 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://quantlab.local/contracts/news_event.schema.json",
+  "title": "NewsEvent",
+  "description": "Engine 02 output. One underlying real-world event, grouping all articles that report it.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "event_id",
+    "canonical_title",
+    "summary",
+    "category",
+    "event_type",
+    "scheduled",
+    "assets",
+    "entities",
+    "geography",
+    "first_published_at",
+    "first_discovered_at",
+    "articles",
+    "verification_status",
+    "primary_source_url",
+    "provenance"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0",
+      "default": "1.0.0"
+    },
+    "event_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "canonical_title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "summary": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "monetary_policy",
+        "macro_release",
+        "institutional_etf",
+        "regulation_legal",
+        "geopolitical",
+        "crypto_ecosystem",
+        "exchange_incident",
+        "hack_exploit",
+        "protocol_development",
+        "bitcoin_network",
+        "cross_market",
+        "other"
+      ]
+    },
+    "event_type": {
+      "type": "string"
+    },
+    "scheduled": {
+      "type": "boolean",
+      "description": "True if the event was on a known calendar before it happened."
+    },
+    "assets": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "entities": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "type"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "organization",
+              "person",
+              "government",
+              "asset",
+              "protocol",
+              "exchange",
+              "other"
+            ]
+          }
+        }
+      }
+    },
+    "geography": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "first_published_at": {
+      "anyOf": [
+        {
+          "$ref": "common.schema.json#/$defs/UtcTimestamp"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "first_discovered_at": {
+      "$ref": "common.schema.json#/$defs/UtcTimestamp"
+    },
+    "articles": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "article_id",
+          "url",
+          "canonical_url",
+          "source_name",
+          "source_type",
+          "published_at",
+          "discovered_at",
+          "headline"
+        ],
+        "properties": {
+          "article_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "canonical_url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "source_name": {
+            "type": "string"
+          },
+          "source_type": {
+            "type": "string",
+            "enum": [
+              "primary_official",
+              "primary_company",
+              "secondary_news",
+              "aggregator",
+              "social"
+            ]
+          },
+          "published_at": {
+            "anyOf": [
+              {
+                "$ref": "common.schema.json#/$defs/UtcTimestamp"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "discovered_at": {
+            "$ref": "common.schema.json#/$defs/UtcTimestamp"
+          },
+          "headline": {
+            "type": "string"
+          }
+        }
+      },
+      "minItems": 1
+    },
+    "verification_status": {
+      "type": "string",
+      "enum": [
+        "unverified",
+        "corroborated",
+        "verified_primary",
+        "disputed",
+        "retracted"
+      ]
+    },
+    "primary_source_url": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "uri"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "provenance": {
+      "$ref": "common.schema.json#/$defs/Provenance"
+    }
+  }
+}

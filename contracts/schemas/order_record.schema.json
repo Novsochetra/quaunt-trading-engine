@@ -1,0 +1,181 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://quantlab.local/contracts/order_record.schema.json",
+  "title": "OrderRecord",
+  "description": "Engine 07 output. Order state with fills. client_order_id is the idempotency key.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "order_id",
+    "client_order_id",
+    "request_id",
+    "exchange_order_id",
+    "mode",
+    "instrument",
+    "side",
+    "order_type",
+    "quantity",
+    "limit_price",
+    "status",
+    "filled_quantity",
+    "avg_fill_price",
+    "fills",
+    "reject_reason",
+    "submitted_at",
+    "updated_at",
+    "provenance"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0",
+      "default": "1.0.0"
+    },
+    "order_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "client_order_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "request_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "exchange_order_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "mode": {
+      "type": "string",
+      "enum": [
+        "paper",
+        "live"
+      ]
+    },
+    "instrument": {
+      "$ref": "common.schema.json#/$defs/InstrumentRef"
+    },
+    "side": {
+      "type": "string",
+      "enum": [
+        "buy",
+        "sell"
+      ]
+    },
+    "order_type": {
+      "type": "string",
+      "enum": [
+        "market",
+        "limit"
+      ]
+    },
+    "quantity": {
+      "$ref": "common.schema.json#/$defs/DecimalString"
+    },
+    "limit_price": {
+      "anyOf": [
+        {
+          "$ref": "common.schema.json#/$defs/DecimalString"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "new",
+        "submitted",
+        "partially_filled",
+        "filled",
+        "cancelled",
+        "rejected",
+        "expired"
+      ]
+    },
+    "filled_quantity": {
+      "$ref": "common.schema.json#/$defs/DecimalString"
+    },
+    "avg_fill_price": {
+      "anyOf": [
+        {
+          "$ref": "common.schema.json#/$defs/DecimalString"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "fills": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "fill_id",
+          "price",
+          "quantity",
+          "fee",
+          "fee_asset",
+          "liquidity",
+          "filled_at"
+        ],
+        "properties": {
+          "fill_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "price": {
+            "$ref": "common.schema.json#/$defs/DecimalString"
+          },
+          "quantity": {
+            "$ref": "common.schema.json#/$defs/DecimalString"
+          },
+          "fee": {
+            "$ref": "common.schema.json#/$defs/DecimalString"
+          },
+          "fee_asset": {
+            "type": "string"
+          },
+          "liquidity": {
+            "type": "string",
+            "enum": [
+              "maker",
+              "taker"
+            ]
+          },
+          "filled_at": {
+            "$ref": "common.schema.json#/$defs/UtcTimestamp"
+          }
+        }
+      }
+    },
+    "reject_reason": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "submitted_at": {
+      "anyOf": [
+        {
+          "$ref": "common.schema.json#/$defs/UtcTimestamp"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "updated_at": {
+      "$ref": "common.schema.json#/$defs/UtcTimestamp"
+    },
+    "provenance": {
+      "$ref": "common.schema.json#/$defs/Provenance"
+    }
+  }
+}

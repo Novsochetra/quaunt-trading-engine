@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://quantlab.local/contracts/strategy_signal.schema.json",
+  "title": "StrategySignal",
+  "description": "Engine 05 output. Deterministic signal computed after a bar closes. Not an order.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "signal_id",
+    "strategy",
+    "instrument",
+    "timeframe",
+    "bar_close_time",
+    "generated_at",
+    "action",
+    "target_exposure",
+    "reason",
+    "rule_ids",
+    "features",
+    "regime_id",
+    "mode",
+    "idempotency_key",
+    "provenance"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0",
+      "default": "1.0.0"
+    },
+    "signal_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "strategy": {
+      "$ref": "common.schema.json#/$defs/StrategyRef"
+    },
+    "instrument": {
+      "$ref": "common.schema.json#/$defs/InstrumentRef"
+    },
+    "timeframe": {
+      "$ref": "common.schema.json#/$defs/Timeframe"
+    },
+    "bar_close_time": {
+      "$ref": "common.schema.json#/$defs/UtcTimestamp",
+      "description": "Close time of the bar that triggered the signal; signal can only act after this."
+    },
+    "generated_at": {
+      "$ref": "common.schema.json#/$defs/UtcTimestamp"
+    },
+    "action": {
+      "type": "string",
+      "enum": [
+        "enter_long",
+        "enter_short",
+        "exit_long",
+        "exit_short",
+        "hold"
+      ]
+    },
+    "target_exposure": {
+      "type": "number",
+      "minimum": -1,
+      "maximum": 1,
+      "description": "Desired fraction of allowed exposure; sign = direction."
+    },
+    "reason": {
+      "type": "string"
+    },
+    "rule_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "features": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/MetricValue"
+      }
+    },
+    "regime_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "mode": {
+      "$ref": "common.schema.json#/$defs/TradingMode"
+    },
+    "idempotency_key": {
+      "type": "string",
+      "minLength": 1
+    },
+    "provenance": {
+      "$ref": "common.schema.json#/$defs/Provenance"
+    }
+  }
+}

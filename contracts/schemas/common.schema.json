@@ -1,0 +1,521 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://quantlab.local/contracts/common.schema.json",
+  "title": "Common",
+  "description": "Shared definitions used by every contract. All timestamps are UTC ISO-8601 with a trailing 'Z'.",
+  "$defs": {
+    "UtcTimestamp": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,9})?Z$",
+      "description": "UTC timestamp, ISO-8601, must end in 'Z'."
+    },
+    "SemVer": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "DecimalString": {
+      "type": "string",
+      "pattern": "^-?\\d+(\\.\\d+)?$",
+      "description": "Exact decimal encoded as a string (exchange prices/quantities). Never a float."
+    },
+    "Sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "Venue": {
+      "type": "string",
+      "enum": [
+        "binance"
+      ]
+    },
+    "MarketType": {
+      "type": "string",
+      "enum": [
+        "spot",
+        "usdm_perp"
+      ],
+      "description": "spot = Binance Spot; usdm_perp = Binance USD-M perpetual futures."
+    },
+    "Timeframe": {
+      "type": "string",
+      "enum": [
+        "1m",
+        "5m",
+        "15m",
+        "1h",
+        "4h",
+        "1d"
+      ]
+    },
+    "InstrumentRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "symbol",
+        "base_asset",
+        "quote_asset",
+        "venue",
+        "market_type"
+      ],
+      "properties": {
+        "symbol": {
+          "type": "string",
+          "examples": [
+            "BTCUSDT"
+          ]
+        },
+        "base_asset": {
+          "type": "string",
+          "examples": [
+            "BTC"
+          ]
+        },
+        "quote_asset": {
+          "type": "string",
+          "examples": [
+            "USDT"
+          ]
+        },
+        "venue": {
+          "$ref": "#/$defs/Venue"
+        },
+        "market_type": {
+          "$ref": "#/$defs/MarketType"
+        }
+      }
+    },
+    "FieldStatus": {
+      "type": "string",
+      "enum": [
+        "observed",
+        "derived",
+        "estimated",
+        "delayed",
+        "unavailable"
+      ],
+      "description": "How a value was obtained. 'unavailable' values must be null, never silently filled."
+    },
+    "SourceRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "ref"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "dataset",
+            "contract",
+            "url",
+            "api_endpoint",
+            "file",
+            "experiment_run",
+            "ai_output",
+            "other"
+          ]
+        },
+        "ref": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Identifier, URL or path of the source."
+        },
+        "content_hash": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Sha256"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "retrieved_at": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/UtcTimestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "Provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "producer",
+        "producer_version",
+        "created_at",
+        "sources"
+      ],
+      "properties": {
+        "producer": {
+          "type": "string",
+          "description": "Component that produced the record, e.g. 'engine01.market.candles'.",
+          "pattern": "^[a-z0-9_]+(\\.[a-z0-9_]+)*$"
+        },
+        "producer_version": {
+          "$ref": "#/$defs/SemVer"
+        },
+        "code_commit": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Git commit of the producing code, if known."
+        },
+        "created_at": {
+          "$ref": "#/$defs/UtcTimestamp"
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SourceRef"
+          }
+        },
+        "notes": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "DatasetRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "dataset_id",
+        "dataset_version",
+        "content_hash",
+        "uri"
+      ],
+      "description": "Immutable reference to a registered dataset version.",
+      "properties": {
+        "dataset_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "dataset_version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "content_hash": {
+          "$ref": "#/$defs/Sha256"
+        },
+        "uri": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "TimeRange": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "start",
+        "end"
+      ],
+      "description": "Half-open interval [start, end).",
+      "properties": {
+        "start": {
+          "$ref": "#/$defs/UtcTimestamp"
+        },
+        "end": {
+          "$ref": "#/$defs/UtcTimestamp"
+        }
+      }
+    },
+    "ReviewStatus": {
+      "type": "string",
+      "enum": [
+        "draft",
+        "reviewed",
+        "accepted",
+        "rejected"
+      ]
+    },
+    "CostAssumptions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "taker_fee_bps",
+        "maker_fee_bps",
+        "slippage_model",
+        "slippage_bps",
+        "include_funding"
+      ],
+      "properties": {
+        "taker_fee_bps": {
+          "type": "number",
+          "minimum": 0
+        },
+        "maker_fee_bps": {
+          "type": "number"
+        },
+        "slippage_model": {
+          "type": "string",
+          "enum": [
+            "fixed_bps",
+            "volatility_scaled",
+            "spread_plus_impact"
+          ]
+        },
+        "slippage_bps": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Base slippage in basis points per side."
+        },
+        "include_funding": {
+          "type": "boolean",
+          "description": "Funding payments applied to perpetual positions."
+        },
+        "notes": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "MetricValue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "value",
+        "unit",
+        "status",
+        "feature_ref",
+        "observed_at"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "value": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "unit": {
+          "type": "string",
+          "description": "Explicit unit, e.g. 'ratio', 'bps', 'usd', 'pct', 'count'."
+        },
+        "status": {
+          "$ref": "#/$defs/FieldStatus"
+        },
+        "feature_ref": {
+          "type": "string",
+          "description": "Feature definition reference 'name@version'.",
+          "pattern": "^[a-z0-9_]+@\\d+$"
+        },
+        "observed_at": {
+          "$ref": "#/$defs/UtcTimestamp"
+        }
+      },
+      "description": "A single measured or derived value. If status is 'unavailable' the value must be null."
+    },
+    "PerformanceMetrics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "net_return",
+        "gross_return",
+        "cagr",
+        "profit_factor",
+        "max_drawdown",
+        "sharpe",
+        "sortino",
+        "win_rate",
+        "avg_win",
+        "avg_loss",
+        "expectancy",
+        "exposure",
+        "turnover",
+        "fees_paid",
+        "slippage_paid",
+        "funding_paid",
+        "trade_count",
+        "bars"
+      ],
+      "properties": {
+        "net_return": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "gross_return": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "cagr": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "profit_factor": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "max_drawdown": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "sharpe": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "sortino": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "win_rate": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "avg_win": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "avg_loss": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "expectancy": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "exposure": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "turnover": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "fees_paid": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "slippage_paid": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "funding_paid": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "trade_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "bars": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "description": "Standard performance metrics. Returns are fractions (0.05 = 5%). Costs in quote currency."
+    },
+    "StrategyStage": {
+      "type": "string",
+      "enum": [
+        "research_candidate",
+        "exploratory_backtest",
+        "methodology_review",
+        "out_of_sample_validation",
+        "walk_forward_validation",
+        "paper_trading",
+        "human_approval",
+        "controlled_live_eligible",
+        "rejected",
+        "paused",
+        "retired"
+      ]
+    },
+    "TradingMode": {
+      "type": "string",
+      "enum": [
+        "backtest",
+        "paper",
+        "live"
+      ]
+    },
+    "Actor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "id"
+      ],
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "human",
+            "system",
+            "ai"
+          ]
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "StrategyRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "strategy_id",
+        "strategy_version"
+      ],
+      "properties": {
+        "strategy_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "strategy_version": {
+          "$ref": "#/$defs/SemVer"
+        }
+      }
+    }
+  }
+}

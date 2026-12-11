@@ -7,13 +7,13 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 export QUANTLAB_DATABASE_URL="${QUANTLAB_DATABASE_URL:-postgresql://quantlab:quantlab@localhost:5432/quantlab}"
 export QUANTLAB_DATA_DIR="${QUANTLAB_DATA_DIR:-$ROOT/data}"
 cd "$ROOT/python"
-mapfile -t PAPER < <(uv run --quiet python "$ROOT/scripts/pipeline_helpers.py" paper-permissions)
-if [[ ${#PAPER[@]} -eq 0 ]]; then
+# No mapfile: stock macOS has bash 3.2.
+PAPER="$(uv run --quiet python "$ROOT/scripts/pipeline_helpers.py" paper-permissions)"
+if [[ -z "$PAPER" ]]; then
   echo "$(date -u +%Y-%m-%dT%H:%M:%SZ) no active paper TradingPermission - nothing to paper trade"
   exit 0
 fi
-for entry in "${PAPER[@]}"; do
-  read -r sid ver <<<"$entry"
+while read -r sid ver <&3; do
   echo "$(date -u +%Y-%m-%dT%H:%M:%SZ) paper step $sid@$ver"
   uv run --quiet quantlab execution paper-step --strategy "$sid" --version "$ver"
-done
+done 3<<<"$PAPER"

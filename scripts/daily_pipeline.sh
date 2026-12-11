@@ -33,11 +33,22 @@ RUN_ID="$(date -u +%Y%m%dT%H%M%SZ)"
 LOG="$LOG_DIR/daily_pipeline_$RUN_ID.log"
 exec > >(tee -a "$LOG") 2>&1
 
-# Only one pipeline at a time (cron overlap guard).
+# Runs on Linux and macOS: stock macOS has bash 3.2 (no mapfile; empty "${arr[@]}" is an error under
+# `set -u`), BSD date (no -d) and no flock(1), so dates and the lock go through the Python helper.
+ql() { (cd "$ROOT/python" && uv run --quiet quantlab "$@"); }
+helper() { (cd "$ROOT/python" && uv run --quiet python "$ROOT/scripts/pipeline_helpers.py" "$@"); }
+
+# Only one pipeline at a time (cron overlap guard). The lock belongs to the open file behind fd 9,
+# so it outlives the helper and is released when this script exits.
 exec 9>"$LOG_DIR/daily_pipeline.lock"
-if ! flock -n 9; then
+lock_rc=0
+helper lock-fd 9 || lock_rc=$?
+if [[ $lock_rc -eq 75 ]]; then
   echo "another daily pipeline run holds $LOG_DIR/daily_pipeline.lock; exiting" >&2
   exit 75
+elif [[ $lock_rc -ne 0 ]]; then
+  echo "cannot take $LOG_DIR/daily_pipeline.lock (exit $lock_rc)" >&2
+  exit "$lock_rc"
 fi
 
 CURRENT_STEP="init"
@@ -49,8 +60,6 @@ on_error() {
 }
 trap on_error ERR
 
-ql() { (cd "$ROOT/python" && uv run --quiet quantlab "$@"); }
-helper() { (cd "$ROOT/python" && uv run --quiet python "$ROOT/scripts/pipeline_helpers.py" "$@"); }
 step() {
   CURRENT_STEP="$1"
   log "start"
@@ -58,11 +67,11 @@ step() {
 }
 done_step() { log "ok (${SECONDS}s)"; }
 
-# GNU date: start of the lookback window and of the previous month (funding is published as
+# Start of the lookback window and of the previous month (funding is published as
 # monthly archives only, so the derivatives window must include the whole previous month).
 TODAY="$(date -u +%Y-%m-%d)"
-CANDLE_START="$(date -u -d "$TODAY - $LOOKBACK_DAYS days" +%Y-%m-%d)"
-DERIV_START="$(date -u -d "$(date -u +%Y-%m-01) - 1 month" +%Y-%m-%d)"
+CANDLE_START="$(helper days-before "$TODAY" "$LOOKBACK_DAYS")"
+DERIV_START="$(helper previous-month-start "$TODAY")"
 
 CURRENT_STEP="pipeline"
 log "run $RUN_ID db=${QUANTLAB_DATABASE_URL##*@} data_dir=$QUANTLAB_DATA_DIR log=$LOG"
@@ -82,10 +91,10 @@ else
     for interval in 1h 4h; do
       step "market.ingest_candles.$market.$interval"
       ql market ingest-candles --market "$market" --interval "$interval" \
-        --start "$CANDLE_START" "${rest_flag[@]}"
+        --start "$CANDLE_START" ${rest_flag[@]+"${rest_flag[@]}"}
       done_step
       step "market.backfill.$market.$interval"
-      ql market backfill --market "$market" --interval "$interval" "${rest_flag[@]}"
+      ql market backfill --market "$market" --interval "$interval" ${rest_flag[@]+"${rest_flag[@]}"}
       done_step
     done
   done
@@ -157,15 +166,14 @@ fi
 
 # 7 ----------------------------------------------------------------- paper step (Engine 07)
 step "execution.paper_step"
-mapfile -t PAPER < <(helper paper-permissions)
-if [[ ${#PAPER[@]} -eq 0 ]]; then
+PAPER="$(helper paper-permissions)"
+if [[ -z "$PAPER" ]]; then
   log "no strategy version holds an active paper TradingPermission - nothing to paper trade"
 else
-  for entry in "${PAPER[@]}"; do
-    read -r sid ver <<<"$entry"
+  while read -r sid ver <&3; do
     log "paper step $sid@$ver"
     ql execution paper-step --strategy "$sid" --version "$ver"
-  done
+  done 3<<<"$PAPER"
 fi
 ql execution kill-switch-status
 done_step

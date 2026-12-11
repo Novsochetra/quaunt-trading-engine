@@ -11,15 +11,25 @@ Commands:
   health
       Data-health summary: latest dataset versions, latest quality report per dataset, news
       source fetch status, stored regimes, kill switch, AI drafts awaiting review.
+  days-before DATE DAYS / previous-month-start DATE
+      Date arithmetic (YYYY-MM-DD) that does not depend on GNU ``date -d`` (absent on macOS).
+  db-ready
+      Exit 0 when the database accepts connections, 1 otherwise.
+  lock-fd FD
+      Take an exclusive non-blocking ``flock`` on a descriptor inherited from the calling shell
+      (macOS has no ``flock`` command). Exit 75 when another process holds it.
 
 Nothing here writes to the database.
 """
 
 from __future__ import annotations
 
+import fcntl
 import sys
-from datetime import UTC, timedelta
+from datetime import UTC, date, timedelta
 from typing import Any
+
+import psycopg
 
 from quantlab.common.config import load_settings
 from quantlab.common.db import connect
@@ -29,6 +39,7 @@ from quantlab.validation import lifecycle
 
 DEFAULT_INSTRUMENT = "binance:usdm_perp:BTCUSDT"
 FIRST_DAY = "2023-01-01T00:00:00Z"
+EXIT_LOCK_HELD = 75  # EX_TEMPFAIL
 
 
 def regime_start(model: str, instrument: str, timeframe: str) -> str:
@@ -57,6 +68,31 @@ def paper_permissions() -> list[str]:
         if line not in seen:
             seen.append(line)
     return seen
+
+
+def days_before(day: str, days: str) -> str:
+    return (date.fromisoformat(day) - timedelta(days=int(days))).isoformat()
+
+
+def previous_month_start(day: str) -> str:
+    last_of_previous = date.fromisoformat(day).replace(day=1) - timedelta(days=1)
+    return last_of_previous.replace(day=1).isoformat()
+
+
+def db_ready() -> int:
+    try:
+        with connect(load_settings().database_url):
+            return 0
+    except psycopg.OperationalError:
+        return 1
+
+
+def lock_fd(fd: int) -> int:
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        return EXIT_LOCK_HELD
+    return 0
 
 
 def _rows(conn: Any, sql: str) -> list[dict[str, Any]]:
@@ -134,6 +170,16 @@ def main(argv: list[str]) -> int:
         for line in paper_permissions():
             print(line)
         return 0
+    if cmd == "days-before":
+        print(days_before(rest[0], rest[1]))
+        return 0
+    if cmd == "previous-month-start":
+        print(previous_month_start(rest[0]))
+        return 0
+    if cmd == "db-ready":
+        return db_ready()
+    if cmd == "lock-fd":
+        return lock_fd(int(rest[0]))
     if cmd == "health":
         return health()
     print(f"unknown command {cmd!r}", file=sys.stderr)

@@ -81,7 +81,9 @@ noted).
 | `GET /execution/positions` / `orders` / `outcomes` / `health` / `quality` / `feedback` | `mode`, `strategy_id`, `limit`, `before` | PositionSnapshot, Order, TradeOutcome, StrategyHealthReport, ExecutionQualityReport, ResearchFeedbackTask contract records |
 | `GET /ai/outputs` | `status`, `task_type`, `limit`, `before` | `ai_outputs` |
 | `GET /ai/drafts` | `contract_type`, `status` | contract records linked to `ai_outputs` |
-| `GET /`, `GET /static/*` | - | dashboard (fixed allow-list, served from memory) |
+| `GET /live` | - | live BTC/USDT spot price (public Binance ticker, cached 4 s, never stored), updater state, last successful candle ingestion |
+| `GET /`, `GET /app/*` | - | React dashboard (`ts/dashboard/dist`); the classic dashboard when no build exists |
+| `GET /classic`, `GET /static/*` | - | classic dashboard (fixed allow-list, served from memory) |
 
 Errors: `{"error": {"code", "message", "details"?}}` with codes `invalid_params` (400),
 `not_found` (404), `unsupported_media_type` (415), `forbidden_origin` (403), `db_unavailable` /
@@ -172,6 +174,24 @@ Screenshots (dev database, 2026-12-11):
 ![Strategy Lab (empty state)](img/api_strategies.png)
 ![Validation & Risk](img/api_risk.png)
 ![Execution](img/api_execution.png)
+
+### React dashboard (`ts/dashboard`, package `@quantlab/dashboard`)
+
+The default page at `/` (ADR 0007). The classic page stays at `/classic` as a fallback.
+
+| Folder | Purpose |
+|---|---|
+| `src/app` | page frame: top bar, navigation, shortcuts |
+| `src/live` | "Right now" panel; `liveText.ts` turns live data into plain words |
+| `src/data` | fetching, shared 5 s cache, refresh |
+| `src/ui` | cards, tables, badges, chart wrapper |
+| `src/sections` | the eight sections |
+
+* It reuses `styles.css`, `charts.js` and `dom.js` from `ts/api/public`, so a design change there
+  changes both dashboards.
+* The page asks `GET /live` every 5 s while it is visible, and reloads its cards after each finished
+  update.
+* Development with hot reload: start the API, then `pnpm --filter @quantlab/dashboard dev`.
 
 ## 12. Known limitations
 

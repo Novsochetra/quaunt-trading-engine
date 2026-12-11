@@ -9,7 +9,7 @@
     "build": "pnpm --filter @quantlab/contracts build && tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
-    "start": "pnpm run build && node dist/main.js"
+    "start": "pnpm run build && pnpm --filter @quantlab/dashboard build && node dist/main.js"
   },
   "dependencies": {
     "@quantlab/contracts": "workspace:*",

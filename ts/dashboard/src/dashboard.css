@@ -1,0 +1,18 @@
+#root,
+.fact {
+  display: contents;
+}
+.live-line {
+  margin: 8px 0 0;
+  line-height: 1.6;
+}
+.live-line strong {
+  display: inline-block;
+  min-width: 108px;
+}
+.live-old .tile-value {
+  color: var(--text-faint);
+}
+button.link + .muted {
+  margin-left: 8px;
+}

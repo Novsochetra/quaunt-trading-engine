@@ -22,7 +22,7 @@ for engineering rules and [`docs/adr/`](docs/adr) for decisions.
 | 06 | Validation & Risk (leakage, OOS, walk-forward, stress, approvals; deterministic risk guard, kill switch) | `quantlab.validation`, `quantlab.risk` | [validation](docs/engines/engine06_validation.md), [risk](docs/engines/engine06_risk.md) |
 | 07 | Execution & Learning (paper workflow, idempotent orders, reconciliation, health, feedback) | `quantlab.execution` | [engine07](docs/engines/engine07_execution.md) |
 | - | AI assistance layer (Claude; drafts only) | `quantlab.ai` | [ai layer](docs/engines/ai_layer.md) |
-| - | Read API + dashboard | `ts/api` | [api/dashboard](docs/engines/api_dashboard.md) |
+| - | Read API + React dashboard | `ts/api`, `ts/dashboard` | [api/dashboard](docs/engines/api_dashboard.md) |
 
 ## Safety model (enforced by tests)
 
@@ -45,7 +45,7 @@ uv run quantlab news collect && uv run quantlab news calendar-sync
 uv run quantlab regime classify --timeframe 1h --model rules --start 2023-01-01
 uv run quantlab strategy backtest --strategy BTC-001 --version 1.0.0 --start 2023-04-01 --engine event_driven
 uv run quantlab validation run --strategy BTC-001 --version 1.0.0 --stage methodology_review
-pnpm --filter @quantlab/api start        # dashboard on http://127.0.0.1:8710
+scripts/live_dashboard.sh                # live dashboard on http://127.0.0.1:8710, new data each hour
 ```
 
 Exact flags per command: `uv run quantlab <engine> <command> --help`. Daily/weekly/monthly

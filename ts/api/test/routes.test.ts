@@ -1,4 +1,4 @@
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { FastifyInstance } from "fastify";
@@ -11,6 +11,7 @@ import * as fx from "./fixtures.js";
 let tdb: TestDb;
 let app: FastifyInstance;
 let dataDir: string;
+let dashboardDir: string;
 
 const T1 = "2026-01-10T10:00:00Z";
 const T2 = "2026-01-11T10:00:00Z";
@@ -271,13 +272,22 @@ beforeAll(async () => {
     staleAfterHours: 48,
     statementTimeoutMs: 5000,
   };
-  app = await buildServer(config, { logger: false });
+  dashboardDir = mkdtempSync(join(tmpdir(), "quantlab-dashboard-"));
+  mkdirSync(join(dashboardDir, "assets"));
+  writeFileSync(join(dashboardDir, "index.html"), "<!doctype html><title>synthetic dashboard</title>");
+  writeFileSync(join(dashboardDir, "assets", "app.js"), "export {};");
+  app = await buildServer(config, {
+    logger: false,
+    dashboardDir,
+    fetchJson: async () => ({ lastPrice: "100.50", priceChangePercent: "-1.5", highPrice: "110", lowPrice: "90" }),
+  });
 });
 
 afterAll(async () => {
   await app?.close();
   await tdb?.drop();
   rmSync(dataDir, { recursive: true, force: true });
+  rmSync(dashboardDir, { recursive: true, force: true });
 });
 
 const get = async (url: string) => {
@@ -525,9 +535,32 @@ describe("no write routes besides kill-switch engage", () => {
   });
 });
 
+describe("live", () => {
+  it("combines the live price, the updater state and the last saved data time", async () => {
+    const { status, body } = await get("/live");
+
+    expect(status).toBe(200);
+    expect(body.price).toMatchObject({ status: "live", price: { price: "100.50", day_change_pct: -1.5 } });
+    expect(body.updates.state).toBe("off");
+    expect(body.database_ok).toBe(true);
+    expect(Date.now() - Date.parse(body.last_data_update_at)).toBeLessThan(2 * 3_600_000);
+  });
+});
+
 describe("dashboard and static files", () => {
-  it("serves the dashboard with security headers", async () => {
-    const res = await app.inject({ method: "GET", url: "/" });
+  it("serves the React dashboard and its assets", async () => {
+    const page = await app.inject({ method: "GET", url: "/" });
+    expect(page.statusCode).toBe(200);
+    expect(page.headers["content-security-policy"]).toContain("script-src 'self'");
+    expect(page.body).toContain("synthetic dashboard");
+
+    const script = await app.inject({ method: "GET", url: "/app/assets/app.js" });
+    expect(script.statusCode).toBe(200);
+    expect(script.headers["content-type"]).toContain("text/javascript");
+  });
+
+  it("serves the classic dashboard with security headers", async () => {
+    const res = await app.inject({ method: "GET", url: "/classic" });
     expect(res.statusCode).toBe(200);
     expect(res.headers["content-type"]).toContain("text/html");
     expect(res.headers["content-security-policy"]).toContain("script-src 'self'");
@@ -539,7 +572,12 @@ describe("dashboard and static files", () => {
   });
 
   it("does not serve files outside the allow-list", async () => {
-    for (const url of ["/static/../package.json", "/static/%2e%2e/package.json", "/static/nope.js"]) {
+    for (const url of [
+      "/static/../package.json",
+      "/static/%2e%2e/package.json",
+      "/static/nope.js",
+      "/app/%2e%2e/package.json",
+    ]) {
       expect((await app.inject({ method: "GET", url })).statusCode).toBe(404);
     }
   });

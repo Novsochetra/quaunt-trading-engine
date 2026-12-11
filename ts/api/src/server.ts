@@ -1,6 +1,5 @@
 /** Fastify application: routes, consistent error JSON, security headers, static dashboard. */
-import { readdirSync, readFileSync, statSync } from "node:fs";
-import { dirname, extname, join, resolve } from "node:path";
+import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { ContractValidator } from "@quantlab/contracts";
 import Fastify, { type FastifyError, type FastifyInstance } from "fastify";
@@ -9,28 +8,24 @@ import type { Ctx } from "./context.js";
 import { OutboundValidator } from "./contracts.js";
 import { type AuditEntry, appendAudit, createReadDb, type ReadDb } from "./db.js";
 import { ApiError, type ErrorBody, isDbUnavailable } from "./http.js";
+import { type FetchJson, fetchPublicJson } from "./live/price.js";
 import { loggerOptions, redact } from "./log.js";
 import { aiRoutes } from "./routes/ai.js";
 import { contractRoutes } from "./routes/contracts.js";
 import { executionRoutes } from "./routes/execution.js";
 import { healthRoutes } from "./routes/health.js";
+import { liveRoutes } from "./routes/live.js";
 import { marketRoutes } from "./routes/market.js";
 import { newsRoutes } from "./routes/news.js";
+import { pageRoutes } from "./routes/pages.js";
 import { regimeRoutes } from "./routes/regimes.js";
 import { researchRoutes } from "./routes/research.js";
 import { riskRoutes } from "./routes/risk.js";
 import { strategyRoutes } from "./routes/strategies.js";
 
-export const PUBLIC_DIR = resolve(dirname(fileURLToPath(import.meta.url)), "..", "public");
-
-const CONTENT_TYPES: Record<string, string> = {
-  ".html": "text/html; charset=utf-8",
-  ".css": "text/css; charset=utf-8",
-  ".js": "text/javascript; charset=utf-8",
-  ".svg": "image/svg+xml",
-  ".png": "image/png",
-  ".ico": "image/x-icon",
-};
+const SOURCE_DIR = dirname(fileURLToPath(import.meta.url));
+export const PUBLIC_DIR = resolve(SOURCE_DIR, "..", "public");
+export const DASHBOARD_DIR = resolve(SOURCE_DIR, "..", "..", "dashboard", "dist");
 
 export const CSP = [
   "default-src 'none'",
@@ -44,30 +39,13 @@ export const CSP = [
   "frame-ancestors 'none'",
 ].join("; ");
 
-/** Static files are loaded once into memory from an allow-list built at startup (no path traversal). */
-function loadStatic(dir: string): Map<string, { body: Buffer; type: string }> {
-  const files = new Map<string, { body: Buffer; type: string }>();
-  const walk = (rel: string) => {
-    for (const name of readdirSync(join(dir, rel))) {
-      if (name.startsWith(".")) continue;
-      const relPath = rel ? `${rel}/${name}` : name;
-      const full = join(dir, relPath);
-      if (statSync(full).isDirectory()) walk(relPath);
-      else {
-        const type = CONTENT_TYPES[extname(name)];
-        if (type) files.set(relPath, { body: readFileSync(full), type });
-      }
-    }
-  };
-  walk("");
-  return files;
-}
-
 export interface ServerDeps {
   db?: ReadDb;
   appendAudit?: (entry: AuditEntry) => Promise<number>;
   now?: () => Date;
   logger?: boolean;
+  fetchJson?: FetchJson;
+  dashboardDir?: string;
 }
 
 export async function buildServer(config: ApiConfig, deps: ServerDeps = {}): Promise<FastifyInstance> {
@@ -153,20 +131,8 @@ export async function buildServer(config: ApiConfig, deps: ServerDeps = {}): Pro
   riskRoutes(app, ctx);
   executionRoutes(app, ctx);
   aiRoutes(app, ctx);
+  liveRoutes(app, ctx, deps.fetchJson ?? fetchPublicJson);
+  pageRoutes(app, PUBLIC_DIR, deps.dashboardDir ?? DASHBOARD_DIR);
 
-  const files = loadStatic(PUBLIC_DIR);
-  const sendFile = (name: string) => {
-    const f = files.get(name);
-    if (!f) throw new ApiError(404, "not_found", "no such file");
-    return f;
-  };
-  app.get("/", async (_req, reply) => {
-    const f = sendFile("index.html");
-    reply.header("Cache-Control", "no-cache").type(f.type).send(f.body);
-  });
-  app.get<{ Params: { "*": string } }>("/static/*", async (req, reply) => {
-    const f = sendFile(req.params["*"]);
-    reply.header("Cache-Control", "no-cache").type(f.type).send(f.body);
-  });
   return app;
 }

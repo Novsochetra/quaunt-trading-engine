@@ -8,6 +8,7 @@ existing CLI command (`cd python && uv run quantlab ...`); the scripts only sequ
 | Script | Purpose |
 |---|---|
 | `scripts/daily_pipeline.sh` | §17 daily workflow on the dev DB (below). Idempotent, fail-fast, per-step log. |
+| `scripts/live_dashboard.sh` | Live mode: starts the database (Homebrew) and the dashboard, then runs the daily pipeline now and 5 minutes after each hour. Ctrl+C stops it. |
 | `scripts/paper_step_all.sh` | Hourly Engine 07 `paper-step` for every version holding an active paper permission. |
 | `scripts/pipeline_helpers.py` | Read-only helpers used by the scripts: incremental regime start, active paper permissions, data-health summary. |
 | `scripts/rebuild_dev_db.sh` | **Destructive** clean rebuild of the dev DB from real data (`CONFIRM_REBUILD=yes`). |
@@ -44,8 +45,19 @@ Behaviour:
   `$QUANTLAB_DATA_DIR/logs/daily_pipeline_<UTC run id>.log`.
 * A `flock` on `$QUANTLAB_DATA_DIR/logs/daily_pipeline.lock` prevents overlapping cron runs
   (exit 75 when another run holds it).
+* `daily_pipeline.sh` and `paper_step_all.sh` run on Linux and on stock macOS (bash 3.2, BSD
+  `date`, no `flock` command); date arithmetic and the lock live in `pipeline_helpers.py`.
 * `PIPELINE_SKIP_NETWORK=1` skips the network steps (market + news ingestion, REST book) and runs
   everything else on stored data; `PIPELINE_LOOKBACK_DAYS` (default 7) sets the candle window.
+
+### Live mode (`scripts/live_dashboard.sh`)
+
+* Runs only while its terminal is open. It starts nothing at login.
+* A failed update is retried after 5 minutes; the dashboard shows "update failed".
+* `ANTHROPIC_API_KEY` is removed for these runs, so no AI briefing is generated (or paid) each hour.
+* State for the dashboard: `$QUANTLAB_DATA_DIR/live_updates.json`.
+* Datasets are immutable, so each update with a new 1h candle adds about 10 MB (measured 2026-12-11),
+  roughly 250 MB per day when it runs all day.
 
 ### Cron
 

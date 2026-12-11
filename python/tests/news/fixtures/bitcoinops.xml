@@ -1,0 +1,828 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<feed xmlns="http://www.w3.org/2005/Atom" >
+  <generator uri="https://jekyllrb.com/" version="4.4.1">Jekyll</generator>
+  <link href="https://bitcoinops.org/feed.xml" rel="self" type="application/atom+xml" />
+  <link href="https://bitcoinops.org/" rel="alternate" type="text/html" /><updated>2026-12-09T14:06:05+00:00</updated>
+  <id>https://bitcoinops.org/</id>
+
+  
+    <title type="html">Bitcoin Optech</title>
+  
+
+  
+    <subtitle>Helping Bitcoin-based businesses integrate scaling technology.</subtitle>
+  
+
+  
+    <author>
+        <name>Bitcoin Optech</name>
+      
+      
+    </author>
+  
+
+  
+  
+    <entry xml:lang="en">
+      <title type="html">Bitcoin Optech Newsletter #434 Recap Podcast</title>
+      <link href="https://bitcoinops.org/en/podcast/2026/12/08/" rel="alternate" type="text/html" title="Bitcoin Optech Newsletter #434 Recap Podcast" />
+      <published>2026-12-08T00:00:00+00:00</published>
+      <updated>2026-12-08T00:00:00+00:00</updated>
+      <id>https://bitcoinops.org/en/podcast/2026/12/2026-12-08-recap</id>
+      <content type="html" xml:base="https://bitcoinops.org/en/podcast/2026/12/08/">&lt;p&gt;Mark “Murch” Erhardt, Gustavo Flores Echaiz, and Mike Schmidt are joined by
+Henri Lieutaud, Abubakar Sadiq Ismail, Kamilla Nazirkhanova, and Brandon Black
+to discuss &lt;a href=&quot;/en/newsletters/2026/12/04/&quot;&gt;Newsletter #434&lt;/a&gt;.&lt;/p&gt;
+
+&lt;div id=&quot;podcast-links&quot;&gt;
+    &lt;a href=&quot;https://anchor.fm/s/d9918154/podcast/rss&quot; title=&quot;Subscribe using RSS&quot;&gt;&lt;img src=&quot;/img/podcast/rss.png&quot; alt=&quot;RSS icon&quot; /&gt;&lt;/a&gt;
+    &lt;a href=&quot;https://podcasts.apple.com/us/podcast/bitcoin-optech-podcast/id1674626983&quot; title=&quot;Subscribe using Apple Podcasts&quot;&gt;&lt;img src=&quot;/img/podcast/apple_podcasts.png&quot; alt=&quot;Apple Podcasts icon&quot; /&gt;&lt;/a&gt;
+    &lt;a href=&quot;https://podcasts.google.com/feed/aHR0cHM6Ly9hbmNob3IuZm0vcy9kOTkxODE1NC9wb2RjYXN0L3Jzcw&quot; title=&quot;Subscribe using Google Podcasts&quot;&gt;&lt;img src=&quot;/img/podcast/google_podcasts.png&quot; alt=&quot;Google Podcasts icon&quot; /&gt;&lt;/a&gt;
+    &lt;a href=&quot;https://music.amazon.com/podcasts/d7540633-146f-4733-b716-4b38bafa8020/bitcoin-optech-podcast&quot; title=&quot;Subscribe using Amazon Music&quot;&gt;&lt;img src=&quot;/img/podcast/amazon.png&quot; alt=&quot;Amazon Music icon&quot; /&gt;&lt;/a&gt;
+    &lt;a href=&quot;https://open.spotify.com/show/5UnB50h4O1jKaq5AyfN9Qo&quot; title=&quot;Subscribe using Spotify&quot;&gt;&lt;img src=&quot;/img/podcast/spotify.png&quot; alt=&quot;Spotify icon&quot; /&gt;&lt;/a&gt;
+    &lt;a href=&quot;https://pca.st/tb9hbxoa&quot; title=&quot;Subscribe using Pocket Casts&quot;&gt;&lt;img src=&quot;/img/podcast/pocket_casts.png&quot; alt=&quot;Pocket Casts icon&quot; /&gt;&lt;/a&gt;
+    &lt;a href=&quot;https://castbox.fm/channel/id5330863&quot; title=&quot;Subscribe using Castbox&quot;&gt;&lt;img src=&quot;/img/podcast/castbox.png&quot; alt=&quot;Castbox icon&quot; /&gt;&lt;/a&gt;
+    &lt;a href=&quot;https://podcastindex.org/podcast/6071192&quot; title=&quot;Listen on Podcast 2.0 players&quot;&gt;&lt;img src=&quot;/img/podcast/podcast-index.png&quot; alt=&quot;Podcast Index icon&quot; /&gt;&lt;/a&gt;
+    &lt;a href=&quot;https://anchor.fm/bitcoin-optech/&quot; title=&quot;Listen on Anchor.fm&quot;&gt;&lt;img src=&quot;/img/podcast/anchor.png&quot; alt=&quot;Anchor.fm icon&quot; /&gt;&lt;/a&gt;
+&lt;/div&gt;
+&lt;p&gt;&lt;em&gt;The Bitcoin Optech Podcast and transcription content is licensed Creative Commons &lt;a href=&quot;https://creativecommons.org/licenses/by-sa/2.0/legalcode&quot; target=&quot;_blank&quot;&gt;CC BY-SA 2.0&lt;/a&gt;&lt;/em&gt;&lt;/p&gt;
+
+&lt;audio id=&quot;player&quot; controls=&quot;&quot; type=&quot;audio/mpeg&quot; src=&quot;https://d3ctxlq1ktw2nl.cloudfront.net/staging/2026-11-8/438810652-44100-2-f84a3f8eac31.m4a&quot;&gt;
+  &lt;a href=&quot;https://d3ctxlq1ktw2nl.cloudfront.net/staging/2026-11-8/438810652-44100-2-f84a3f8eac31.m4a&quot;&gt;
+      Download audio
+  &lt;/a&gt;
+&lt;/audio&gt;
+
+&lt;div&gt;
+
+  &lt;h2 id=&quot;news&quot;&gt; News
+    
+  &lt;/h2&gt;
+  
+    &lt;ul&gt;
+      
+      
+      &lt;li id=&quot;joint-statement-on-post-quantum-signature-prioritization&quot; class=&quot;anchor-list&quot;&gt;
+        &lt;p&gt;
+          &lt;a href=&quot;#joint-statement-on-post-quantum-signature-prioritization&quot; class=&quot;anchor-list-link&quot;&gt;●&lt;/a&gt;
+          Joint statement on post-quantum signature prioritization
+          (&lt;a href=&quot;javascript:void(0)&quot; title=&quot;Play this segment of the podcast&quot; onclick=&quot;seek(&apos;1:59&apos;)&quot; class=&quot;seek&quot;&gt;1:59&lt;/a&gt;&lt;noscript&gt;1:59&lt;/noscript&gt;)
+&lt;a href=&quot;/en/newsletters/2026/12/04/#joint-statement-on-post-quantum-signature-prioritization&quot;&gt;
+    &lt;i class=&quot;fa fa-link&quot; title=&quot;Link to related content&quot;&gt;&lt;/i&gt;
+&lt;/a&gt;
+
+
+        &lt;/p&gt;
+      &lt;/li&gt;
+      
+      
+      &lt;li id=&quot;stark-proof-of-the-utxo-set-at-block-972-500&quot; class=&quot;anchor-list&quot;&gt;
+        &lt;p&gt;
+          &lt;a href=&quot;#stark-proof-of-the-utxo-set-at-block-972-500&quot; class=&quot;anchor-list-link&quot;&gt;●&lt;/a&gt;
+          STARK proof of the UTXO set at block 972,500
+          (&lt;a href=&quot;javascript:void(0)&quot; title=&quot;Play this segment of the podcast&quot; onclick=&quot;seek(&apos;21:46&apos;)&quot; class=&quot;seek&quot;&gt;21:46&lt;/a&gt;&lt;noscript&gt;21:46&lt;/noscript&gt;)
+&lt;a href=&quot;/en/newsletters/2026/12/04/#stark-proof-of-the-utxo-set-at-block-972-500&quot;&gt;
+    &lt;i class=&quot;fa fa-link&quot; title=&quot;Link to related content&quot;&gt;&lt;/i&gt;
+&lt;/a&gt;
+
+
+        &lt;/p&gt;
+      &lt;/li&gt;
+      
+      
+      &lt;li id=&quot;census-of-exposed-outputs&quot; class=&quot;anchor-list&quot;&gt;
+        &lt;p&gt;
+          &lt;a href=&quot;#census-of-exposed-outputs&quot; class=&quot;anchor-list-link&quot;&gt;●&lt;/a&gt;
+          Census of exposed outputs
+          (&lt;a href=&quot;javascript:void(0)&quot; title=&quot;Play this segment of the podcast&quot; onclick=&quot;seek(&apos;52:26&apos;)&quot; class=&quot;seek&quot;&gt;52:26&lt;/a&gt;&lt;noscript&gt;52:26&lt;/noscript&gt;)
+&lt;a href=&quot;/en/newsletters/2026/12/04/#census-of-exposed-outputs&quot;&gt;
+    &lt;i class=&quot;fa fa-link&quot; title=&quot;Link to related content&quot;&gt;&lt;/i&gt;
+&lt;/a&gt;
+
+
+        &lt;/p&gt;
+      &lt;/li&gt;
+      
+      
+      &lt;li id=&quot;linking-addresses-to-nodes-through-wallet-rebroadcast&quot; class=&quot;anchor-list&quot;&gt;
+        &lt;p&gt;
+          &lt;a href=&quot;#linking-addresses-to-nodes-through-wallet-rebroadcast&quot; class=&quot;anchor-list-link&quot;&gt;●&lt;/a&gt;
+          Linking addresses to nodes through wallet rebroadcast
+          (&lt;a href=&quot;javascript:void(0)&quot; title=&quot;Play this segment of the podcast&quot; onclick=&quot;seek(&apos;34:47&apos;)&quot; class=&quot;seek&quot;&gt;34:47&lt;/a&gt;&lt;noscript&gt;34:47&lt;/noscript&gt;)
+&lt;a href=&quot;/en/newsletters/2026/12/04/#linking-addresses-to-nodes-through-wallet-rebroadcast&quot;&gt;
+    &lt;i class=&quot;fa fa-link&quot; title=&quot;Link to related content&quot;&gt;&lt;/i&gt;
+&lt;/a&gt;
+
+
+        &lt;/p&gt;
+      &lt;/li&gt;
+      
+    &lt;/ul&gt;
+  
+
+  &lt;h2 id=&quot;changing-consensus&quot;&gt; Changing consensus
+    
+  &lt;/h2&gt;
+  
+    &lt;ul&gt;
+      
+      
+      &lt;li id=&quot;continued-discussion-of-bip54&quot; class=&quot;anchor-list&quot;&gt;
+        &lt;p&gt;
+          &lt;a href=&quot;#continued-discussion-of-bip54&quot; class=&quot;anchor-list-link&quot;&gt;●&lt;/a&gt;
+          Continued discussion of BIP54
+          (&lt;a href=&quot;javascript:void(0)&quot; title=&quot;Play this segment of the podcast&quot; onclick=&quot;seek(&apos;1:00:30&apos;)&quot; class=&quot;seek&quot;&gt;1:00:30&lt;/a&gt;&lt;noscript&gt;1:00:30&lt;/noscript&gt;)
+&lt;a href=&quot;/en/newsletters/2026/12/04/#continued-discussion-of-bip54&quot;&gt;
+    &lt;i class=&quot;fa fa-link&quot; title=&quot;Link to related content&quot;&gt;&lt;/i&gt;
+&lt;/a&gt;
+
+
+        &lt;/p&gt;
+      &lt;/li&gt;
+      
+      
+      &lt;li id=&quot;tapleaf-0xc2-and-the-great-script-restoration&quot; class=&quot;anchor-list&quot;&gt;
+        &lt;p&gt;
+          &lt;a href=&quot;#tapleaf-0xc2-and-the-great-script-restoration&quot; class=&quot;anchor-list-link&quot;&gt;●&lt;/a&gt;
+          Tapleaf 0xc2 and the Great Script Restoration
+          (&lt;a href=&quot;javascript:void(0)&quot; title=&quot;Play this segment of the podcast&quot; onclick=&quot;seek(&apos;1:04:40&apos;)&quot; class=&quot;seek&quot;&gt;1:04:40&lt;/a&gt;&lt;noscript&gt;1:04:40&lt;/noscript&gt;)
+&lt;a href=&quot;/en/newsletters/2026/12/04/#tapleaf-0xc2-and-the-great-script-restoration&quot;&gt;
+    &lt;i class=&quot;fa fa-link&quot; title=&quot;Link to related content&quot;&gt;&lt;/i&gt;
+&lt;/a&gt;
+
+
+        &lt;/p&gt;
+      &lt;/li&gt;
+      
+      
+      &lt;li id=&quot;ln-symmetry-channel-on-signet&quot; class=&quot;anchor-list&quot;&gt;
+        &lt;p&gt;
+          &lt;a href=&quot;#ln-symmetry-channel-on-signet&quot; class=&quot;anchor-list-link&quot;&gt;●&lt;/a&gt;
+          LN-Symmetry channel on signet
+          (&lt;a href=&quot;javascript:void(0)&quot; title=&quot;Play this segment of the podcast&quot; onclick=&quot;seek(&apos;1:08:20&apos;)&quot; class=&quot;seek&quot;&gt;1:08:20&lt;/a&gt;&lt;noscript&gt;1:08:20&lt;/noscript&gt;)
+&lt;a href=&quot;/en/newsletters/2026/12/04/#ln-symmetry-channel-on-signet&quot;&gt;
+    &lt;i class=&quot;fa fa-link&quot; title=&quot;Link to related content&quot;&gt;&lt;/i&gt;
+&lt;/a&gt;
+
+
+        &lt;/p&gt;
+      &lt;/li&gt;
+      
+      
+      &lt;li id=&quot;quantum-landmines-and-vulnerable-coin-auctions&quot; class=&quot;anchor-list&quot;&gt;
+        &lt;p&gt;
+          &lt;a href=&quot;#quantum-landmines-and-vulnerable-coin-auctions&quot; class=&quot;anchor-list-link&quot;&gt;●&lt;/a&gt;
+          Quantum landmines and vulnerable-coin auctions
+          (&lt;a href=&quot;javascript:void(0)&quot; title=&quot;Play this segment of the podcast&quot; onclick=&quot;seek(&apos;1:10:08&apos;)&quot; class=&quot;seek&quot;&gt;1:10:08&lt;/a&gt;&lt;noscript&gt;1:10:08&lt;/noscript&gt;)
+&lt;a href=&quot;/en/newsletters/2026/12/04/#quantum-landmines-and-vulnerable-coin-auctions&quot;&gt;
+    &lt;i class=&quot;fa fa-link&quot; title=&quot;Link to related content&quot;&gt;&lt;/i&gt;
+&lt;/a&gt;
+
+
+        &lt;/p&gt;
+      &lt;/li&gt;
+      
+      
+      &lt;li id=&quot;post-quantum-recovery-framework&quot; class=&quot;anchor-list&quot;&gt;
+        &lt;p&gt;
+          &lt;a href=&quot;#post-quantum-recovery-framework&quot; class=&quot;anchor-list-link&quot;&gt;●&lt;/a&gt;
+          Post-quantum recovery framework
+          (&lt;a href=&quot;javascript:void(0)&quot; title=&quot;Play this segment of the podcast&quot; onclick=&quot;seek(&apos;1:16:13&apos;)&quot; class=&quot;seek&quot;&gt;1:16:13&lt;/a&gt;&lt;noscript&gt;1:16:13&lt;/noscript&gt;)
+&lt;a href=&quot;/en/newsletters/2026/12/04/#post-quantum-recovery-framework&quot;&gt;
+    &lt;i class=&quot;fa fa-link&quot; title=&quot;Link to related content&quot;&gt;&lt;/i&gt;
+&lt;/a&gt;
+
+
+        &lt;/p&gt;
+      &lt;/li&gt;
+      
+      
+      &lt;li id=&quot;shrincs-security-analysis&quot; class=&quot;anchor-list&quot;&gt;
+        &lt;p&gt;
+          &lt;a href=&quot;#shrincs-security-analysis&quot; class=&quot;anchor-list-link&quot;&gt;●&lt;/a&gt;
+          SHRINCS security analysis
+          (&lt;a href=&quot;javascript:void(0)&quot; title=&quot;Play this segment of the podcast&quot; onclick=&quot;seek(&apos;1:21:50&apos;)&quot; class=&quot;seek&quot;&gt;1:21:50&lt;/a&gt;&lt;noscript&gt;1:21:50&lt;/noscript&gt;)
+&lt;a href=&quot;/en/newsletters/2026/12/04/#shrincs-security-analysis&quot;&gt;
+    &lt;i class=&quot;fa fa-link&quot; title=&quot;Link to related content&quot;&gt;&lt;/i&gt;
+&lt;/a&gt;
+
+
+        &lt;/p&gt;
+      &lt;/li&gt;
+      
+      
+      &lt;li id=&quot;post-quantum-signatures-on-the-stack&quot; class=&quot;anchor-list&quot;&gt;
+        &lt;p&gt;
+          &lt;a href=&quot;#post-quantum-signatures-on-the-stack&quot; class=&quot;anchor-list-link&quot;&gt;●&lt;/a&gt;
+          Post-quantum signatures on the stack
+          (&lt;a href=&quot;javascript:void(0)&quot; title=&quot;Play this segment of the podcast&quot; onclick=&quot;seek(&apos;1:24:31&apos;)&quot; class=&quot;seek&quot;&gt;1:24:31&lt;/a&gt;&lt;noscript&gt;1:24:31&lt;/noscript&gt;)
+&lt;a href=&quot;/en/newsletters/2026/12/04/#post-quantum-signatures-on-the-stack&quot;&gt;
+    &lt;i class=&quot;fa fa-link&quot; title=&quot;Link to related content&quot;&gt;&lt;/i&gt;
+&lt;/a&gt;
+
+
+        &lt;/p&gt;
+      &lt;/li&gt;
+      
+      
+      &lt;li id=&quot;naest-for-watch-only-wallets-and-stealth-addresses&quot; class=&quot;anchor-list&quot;&gt;
+        &lt;p&gt;
+          &lt;a href=&quot;#naest-for-watch-only-wallets-and-stealth-addresses&quot; class=&quot;anchor-list-link&quot;&gt;●&lt;/a&gt;
+          NAEST for watch-only wallets and stealth addresses
+          (&lt;a href=&quot;javascript:void(0)&quot; title=&quot;Play this segment of the podcast&quot; onclick=&quot;seek(&apos;43:08&apos;)&quot; class=&quot;seek&quot;&gt;43:08&lt;/a&gt;&lt;noscript&gt;43:08&lt;/noscript&gt;)
+&lt;a href=&quot;/en/newsletters/2026/12/04/#naest-for-watch-only-wallets-and-stealth-addresses&quot;&gt;
+    &lt;i class=&quot;fa fa-link&quot; title=&quot;Link to related content&quot;&gt;&lt;/i&gt;
+&lt;/a&gt;
+
+
+        &lt;/p&gt;
+      &lt;/li&gt;
+      
+    &lt;/ul&gt;
+  
+
+  &lt;h2 id=&quot;releases-and-release-candidates&quot;&gt; Releases and release candidates
+    
+  &lt;/h2&gt;
+  
+    &lt;ul&gt;
+      
+      
+      &lt;li id=&quot;eclair-0-14-7&quot; class=&quot;anchor-list&quot;&gt;
+        &lt;p&gt;
+          &lt;a href=&quot;#eclair-0-14-7&quot; class=&quot;anchor-list-link&quot;&gt;●&lt;/a&gt;
+          Eclair 0.14.7
+          (&lt;a href=&quot;javascript:void(0)&quot; title=&quot;Play this segment of the podcast&quot; onclick=&quot;seek(&apos;1:30:14&apos;)&quot; class=&quot;seek&quot;&gt;1:30:14&lt;/a&gt;&lt;noscript&gt;1:30:14&lt;/noscript&gt;)
+&lt;a href=&quot;/en/newsletters/2026/12/04/#eclair-0-14-7&quot;&gt;
+    &lt;i class=&quot;fa fa-link&quot; title=&quot;Link to related content&quot;&gt;&lt;/i&gt;
+&lt;/a&gt;
+
+
+        &lt;/p&gt;
+      &lt;/li&gt;
+      
+      
+      &lt;li id=&quot;core-lightning-26-12rc3&quot; class=&quot;anchor-list&quot;&gt;
+        &lt;p&gt;
+          &lt;a href=&quot;#core-lightning-26-12rc3&quot; class=&quot;anchor-list-link&quot;&gt;●&lt;/a&gt;
+          Core Lightning 26.12rc3
+          (&lt;a href=&quot;javascript:void(0)&quot; title=&quot;Play this segment of the podcast&quot; onclick=&quot;seek(&apos;1:32:17&apos;)&quot; class=&quot;seek&quot;&gt;1:32:17&lt;/a&gt;&lt;noscript&gt;1:32:17&lt;/noscript&gt;)
+&lt;a href=&quot;/en/newsletters/2026/12/04/#core-lightning-26-12rc3&quot;&gt;
+    &lt;i class=&quot;fa fa-link&quot; title=&quot;Link to related content&quot;&gt;&lt;/i&gt;
+&lt;/a&gt;
+
+
+        &lt;/p&gt;
+      &lt;/li&gt;
+      
+    &lt;/ul&gt;
+  
+
+  &lt;h2 id=&quot;notable-code-and-documentation-changes&quot;&gt; Notable code and documentation changes
+    
+  &lt;/h2&gt;
+  
+    &lt;ul&gt;
+      
+      
+      &lt;li id=&quot;bitcoin-core-34193&quot; class=&quot;anchor-list&quot;&gt;
+        &lt;p&gt;
+          &lt;a href=&quot;#bitcoin-core-34193&quot; class=&quot;anchor-list-link&quot;&gt;●&lt;/a&gt;
+          Bitcoin Core #34193
+          (&lt;a href=&quot;javascript:void(0)&quot; title=&quot;Play this segment of the podcast&quot; onclick=&quot;seek(&apos;1:33:09&apos;)&quot; class=&quot;seek&quot;&gt;1:33:09&lt;/a&gt;&lt;noscript&gt;1:33:09&lt;/noscript&gt;)
+&lt;a href=&quot;/en/newsletters/2026/12/04/#bitcoin-core-34193&quot;&gt;
+    &lt;i class=&quot;fa fa-link&quot; title=&quot;Link to related content&quot;&gt;&lt;/i&gt;
+&lt;/a&gt;
+
+
+        &lt;/p&gt;
+      &lt;/li&gt;
+      
+      
+      &lt;li id=&quot;bitcoin-core-36895&quot; class=&quot;anchor-list&quot;&gt;
+        &lt;p&gt;
+          &lt;a href=&quot;#bitcoin-core-36895&quot; class=&quot;anchor-list-link&quot;&gt;●&lt;/a&gt;
+          Bitcoin Core #36895
+          (&lt;a href=&quot;javascript:void(0)&quot; title=&quot;Play this segment of the podcast&quot; onclick=&quot;seek(&apos;1:35:44&apos;)&quot; class=&quot;seek&quot;&gt;1:35:44&lt;/a&gt;&lt;noscript&gt;1:35:44&lt;/noscript&gt;)
+&lt;a href=&quot;/en/newsletters/2026/12/04/#bitcoin-core-36895&quot;&gt;
+    &lt;i class=&quot;fa fa-link&quot; title=&quot;Link to related content&quot;&gt;&lt;/i&gt;
+&lt;/a&gt;
+
+
+        &lt;/p&gt;
+      &lt;/li&gt;
+      
+      
+      &lt;li id=&quot;core-lightning-9684&quot; class=&quot;anchor-list&quot;&gt;
+        &lt;p&gt;
+          &lt;a href=&quot;#core-lightning-9684&quot; class=&quot;anchor-list-link&quot;&gt;●&lt;/a&gt;
+          Core Lightning #9684
+          (&lt;a href=&quot;javascript:void(0)&quot; title=&quot;Play this segment of the podcast&quot; onclick=&quot;seek(&apos;1:37:45&apos;)&quot; class=&quot;seek&quot;&gt;1:37:45&lt;/a&gt;&lt;noscript&gt;1:37:45&lt;/noscript&gt;)
+&lt;a href=&quot;/en/newsletters/2026/12/04/#core-lightning-9684&quot;&gt;
+    &lt;i class=&quot;fa fa-link&quot; title=&quot;Link to related content&quot;&gt;&lt;/i&gt;
+&lt;/a&gt;
+
+
+        &lt;/p&gt;
+      &lt;/li&gt;
+      
+      
+      &lt;li id=&quot;core-lightning-9380&quot; class=&quot;anchor-list&quot;&gt;
+        &lt;p&gt;
+          &lt;a href=&quot;#core-lightning-9380&quot; class=&quot;anchor-list-link&quot;&gt;●&lt;/a&gt;
+          Core Lightning #9380
+          (&lt;a href=&quot;javascript:void(0)&quot; title=&quot;Play this segment of the podcast&quot; onclick=&quot;seek(&apos;1:39:52&apos;)&quot; class=&quot;seek&quot;&gt;1:39:52&lt;/a&gt;&lt;noscript&gt;1:39:52&lt;/noscript&gt;)
+&lt;a href=&quot;/en/newsletters/2026/12/04/#core-lightning-9380&quot;&gt;
+    &lt;i class=&quot;fa fa-link&quot; title=&quot;Link to related content&quot;&gt;&lt;/i&gt;
+&lt;/a&gt;
+
+
+        &lt;/p&gt;
+      &lt;/li&gt;
+      
+      
+      &lt;li id=&quot;eclair-3438&quot; class=&quot;anchor-list&quot;&gt;
+        &lt;p&gt;
+          &lt;a href=&quot;#eclair-3438&quot; class=&quot;anchor-list-link&quot;&gt;●&lt;/a&gt;
+          Eclair #3438
+          (&lt;a href=&quot;javascript:void(0)&quot; title=&quot;Play this segment of the podcast&quot; onclick=&quot;seek(&apos;1:42:08&apos;)&quot; class=&quot;seek&quot;&gt;1:42:08&lt;/a&gt;&lt;noscript&gt;1:42:08&lt;/noscript&gt;)
+&lt;a href=&quot;/en/newsletters/2026/12/04/#eclair-3438&quot;&gt;
+    &lt;i class=&quot;fa fa-link&quot; title=&quot;Link to related content&quot;&gt;&lt;/i&gt;
+&lt;/a&gt;
+
+
+        &lt;/p&gt;
+      &lt;/li&gt;
+      
+      
+      &lt;li id=&quot;ldk-5741&quot; class=&quot;anchor-list&quot;&gt;
+        &lt;p&gt;
+          &lt;a href=&quot;#ldk-5741&quot; class=&quot;anchor-list-link&quot;&gt;●&lt;/a&gt;
+          LDK #5741
+          (&lt;a href=&quot;javascript:void(0)&quot; title=&quot;Play this segment of the podcast&quot; onclick=&quot;seek(&apos;1:46:50&apos;)&quot; class=&quot;seek&quot;&gt;1:46:50&lt;/a&gt;&lt;noscript&gt;1:46:50&lt;/noscript&gt;)
+&lt;a href=&quot;/en/newsletters/2026/12/04/#ldk-5741&quot;&gt;
+    &lt;i class=&quot;fa fa-link&quot; title=&quot;Link to related content&quot;&gt;&lt;/i&gt;
+&lt;/a&gt;
+
+
+        &lt;/p&gt;
+      &lt;/li&gt;
+      
+      
+      &lt;li id=&quot;ldk-5745&quot; class=&quot;anchor-list&quot;&gt;
+        &lt;p&gt;
+          &lt;a href=&quot;#ldk-5745&quot; class=&quot;anchor-list-link&quot;&gt;●&lt;/a&gt;
+          LDK #5745
+          (&lt;a href=&quot;javascript:void(0)&quot; title=&quot;Play this segment of the podcast&quot; onclick=&quot;seek(&apos;1:49:13&apos;)&quot; class=&quot;seek&quot;&gt;1:49:13&lt;/a&gt;&lt;noscript&gt;1:49:13&lt;/noscript&gt;)
+&lt;a href=&quot;/en/newsletters/2026/12/04/#ldk-5745&quot;&gt;
+    &lt;i class=&quot;fa fa-link&quot; title=&quot;Link to related content&quot;&gt;&lt;/i&gt;
+&lt;/a&gt;
+
+
+        &lt;/p&gt;
+      &lt;/li&gt;
+      
+      
+      &lt;li id=&quot;ldk-5731&quot; class=&quot;anchor-list&quot;&gt;
+        &lt;p&gt;
+          &lt;a href=&quot;#ldk-5731&quot; class=&quot;anchor-list-link&quot;&gt;●&lt;/a&gt;
+          LDK #5731
+          (&lt;a href=&quot;javascript:void(0)&quot; title=&quot;Play this segment of the podcast&quot; onclick=&quot;seek(&apos;1:51:21&apos;)&quot; class=&quot;seek&quot;&gt;1:51:21&lt;/a&gt;&lt;noscript&gt;1:51:21&lt;/noscript&gt;)
+&lt;a href=&quot;/en/newsletters/2026/12/04/#ldk-5731&quot;&gt;
+    &lt;i class=&quot;fa fa-link&quot; title=&quot;Link to related content&quot;&gt;&lt;/i&gt;
+&lt;/a&gt;
+
+
+        &lt;/p&gt;
+      &lt;/li&gt;
+      
+      
+      &lt;li id=&quot;lnd-11422&quot; class=&quot;anchor-list&quot;&gt;
+        &lt;p&gt;
+          &lt;a href=&quot;#lnd-11422&quot; class=&quot;anchor-list-link&quot;&gt;●&lt;/a&gt;
+          LND #11422
+          (&lt;a href=&quot;javascript:void(0)&quot; title=&quot;Play this segment of the podcast&quot; onclick=&quot;seek(&apos;1:53:14&apos;)&quot; class=&quot;seek&quot;&gt;1:53:14&lt;/a&gt;&lt;noscript&gt;1:53:14&lt;/noscript&gt;)
+&lt;a href=&quot;/en/newsletters/2026/12/04/#lnd-11422&quot;&gt;
+    &lt;i class=&quot;fa fa-link&quot; title=&quot;Link to related content&quot;&gt;&lt;/i&gt;
+&lt;/a&gt;
+
+
+        &lt;/p&gt;
+      &lt;/li&gt;
+      
+      
+      &lt;li id=&quot;lnd-11632&quot; class=&quot;anchor-list&quot;&gt;
+        &lt;p&gt;
+          &lt;a href=&quot;#lnd-11632&quot; class=&quot;anchor-list-link&quot;&gt;●&lt;/a&gt;
+          LND #11632
+          (&lt;a href=&quot;javascript:void(0)&quot; title=&quot;Play this segment of the podcast&quot; onclick=&quot;seek(&apos;1:55:32&apos;)&quot; class=&quot;seek&quot;&gt;1:55:32&lt;/a&gt;&lt;noscript&gt;1:55:32&lt;/noscript&gt;)
+&lt;a href=&quot;/en/newsletters/2026/12/04/#lnd-11632&quot;&gt;
+    &lt;i class=&quot;fa fa-link&quot; title=&quot;Link to related content&quot;&gt;&lt;/i&gt;
+&lt;/a&gt;
+
+
+        &lt;/p&gt;
+      &lt;/li&gt;
+      
+      
+      &lt;li id=&quot;btcpay-server-7874&quot; class=&quot;anchor-list&quot;&gt;
+        &lt;p&gt;
+          &lt;a href=&quot;#btcpay-server-7874&quot; class=&quot;anchor-list-link&quot;&gt;●&lt;/a&gt;
+          BTCPay Server #7874
+          (&lt;a href=&quot;javascript:void(0)&quot; title=&quot;Play this segment of the podcast&quot; onclick=&quot;seek(&apos;1:57:32&apos;)&quot; class=&quot;seek&quot;&gt;1:57:32&lt;/a&gt;&lt;noscript&gt;1:57:32&lt;/noscript&gt;)
+&lt;a href=&quot;/en/newsletters/2026/12/04/#btcpay-server-7874&quot;&gt;
+    &lt;i class=&quot;fa fa-link&quot; title=&quot;Link to related content&quot;&gt;&lt;/i&gt;
+&lt;/a&gt;
+
+
+        &lt;/p&gt;
+      &lt;/li&gt;
+      
+    &lt;/ul&gt;
+  
+
+&lt;/div&gt;
+
+&lt;h2 id=&quot;transcription&quot;&gt;Transcription&lt;/h2&gt;
+
+&lt;p&gt;&lt;em&gt;transcription coming soon&lt;/em&gt;&lt;/p&gt;</content>
+
+      
+      
+      
+      
+      
+
+      <author>
+          <name>Bitcoin Optech</name>
+        
+        
+      </author>
+
+      
+
+      
+
+      
+        <summary type="html">Mark “Murch” Erhardt, Gustavo Flores Echaiz, and Mike Schmidt are joined by Henri Lieutaud, Abubakar Sadiq Ismail, Kamilla Nazirkhanova, and Brandon Black to discuss Newsletter #434.</summary>
+      
+
+      
+      
+        
+        <media:thumbnail xmlns:media="http://search.yahoo.com/mrss/" url="https://bitcoinops.org/img/logos/optech-notext.png" />
+      
+    </entry>
+  
+    <entry xml:lang="en">
+      <title type="html">Bitcoin Optech Newsletter #433 Recap Podcast</title>
+      <link href="https://bitcoinops.org/en/podcast/2026/12/01/" rel="alternate" type="text/html" title="Bitcoin Optech Newsletter #433 Recap Podcast" />
+      <published>2026-12-01T00:00:00+00:00</published>
+      <updated>2026-12-01T00:00:00+00:00</updated>
+      <id>https://bitcoinops.org/en/podcast/2026/12/2026-12-01-recap</id>
+      <content type="html" xml:base="https://bitcoinops.org/en/podcast/2026/12/01/">&lt;p&gt;Mark “Murch” Erhardt, Gustavo Flores Echaiz, and Mike Schmidt are joined by
+Nishant Bansal to discuss &lt;a href=&quot;/en/newsletters/2026/11/27/&quot;&gt;Newsletter #433&lt;/a&gt;.&lt;/p&gt;
+
+&lt;div id=&quot;podcast-links&quot;&gt;
+    &lt;a href=&quot;https://anchor.fm/s/d9918154/podcast/rss&quot; title=&quot;Subscribe using RSS&quot;&gt;&lt;img src=&quot;/img/podcast/rss.png&quot; alt=&quot;RSS icon&quot; /&gt;&lt;/a&gt;
+    &lt;a href=&quot;https://podcasts.apple.com/us/podcast/bitcoin-optech-podcast/id1674626983&quot; title=&quot;Subscribe using Apple Podcasts&quot;&gt;&lt;img src=&quot;/img/podcast/apple_podcasts.png&quot; alt=&quot;Apple Podcasts icon&quot; /&gt;&lt;/a&gt;
+    &lt;a href=&quot;https://podcasts.google.com/feed/aHR0cHM6Ly9hbmNob3IuZm0vcy9kOTkxODE1NC9wb2RjYXN0L3Jzcw&quot; title=&quot;Subscribe using Google Podcasts&quot;&gt;&lt;img src=&quot;/img/podcast/google_podcasts.png&quot; alt=&quot;Google Podcasts icon&quot; /&gt;&lt;/a&gt;
+    &lt;a href=&quot;https://music.amazon.com/podcasts/d7540633-146f-4733-b716-4b38bafa8020/bitcoin-optech-podcast&quot; title=&quot;Subscribe using Amazon Music&quot;&gt;&lt;img src=&quot;/img/podcast/amazon.png&quot; alt=&quot;Amazon Music icon&quot; /&gt;&lt;/a&gt;
+    &lt;a href=&quot;https://open.spotify.com/show/5UnB50h4O1jKaq5AyfN9Qo&quot; title=&quot;Subscribe using Spotify&quot;&gt;&lt;img src=&quot;/img/podcast/spotify.png&quot; alt=&quot;Spotify icon&quot; /&gt;&lt;/a&gt;
+    &lt;a href=&quot;https://pca.st/tb9hbxoa&quot; title=&quot;Subscribe using Pocket Casts&quot;&gt;&lt;img src=&quot;/img/podcast/pocket_casts.png&quot; alt=&quot;Pocket Casts icon&quot; /&gt;&lt;/a&gt;
+    &lt;a href=&quot;https://castbox.fm/channel/id5330863&quot; title=&quot;Subscribe using Castbox&quot;&gt;&lt;img src=&quot;/img/podcast/castbox.png&quot; alt=&quot;Castbox icon&quot; /&gt;&lt;/a&gt;
+    &lt;a href=&quot;https://podcastindex.org/podcast/6071192&quot; title=&quot;Listen on Podcast 2.0 players&quot;&gt;&lt;img src=&quot;/img/podcast/podcast-index.png&quot; alt=&quot;Podcast Index icon&quot; /&gt;&lt;/a&gt;
+    &lt;a href=&quot;https://anchor.fm/bitcoin-optech/&quot; title=&quot;Listen on Anchor.fm&quot;&gt;&lt;img src=&quot;/img/podcast/anchor.png&quot; alt=&quot;Anchor.fm icon&quot; /&gt;&lt;/a&gt;
+&lt;/div&gt;
+&lt;p&gt;&lt;em&gt;The Bitcoin Optech Podcast and transcription content is licensed Creative Commons &lt;a href=&quot;https://creativecommons.org/licenses/by-sa/2.0/legalcode&quot; target=&quot;_blank&quot;&gt;CC BY-SA 2.0&lt;/a&gt;&lt;/em&gt;&lt;/p&gt;
+
+&lt;audio id=&quot;player&quot; controls=&quot;&quot; type=&quot;audio/mpeg&quot; src=&quot;https://d3ctxlq1ktw2nl.cloudfront.net/staging/2026-11-2/438219139-44100-2-6bf2f3e431dc5.m4a&quot;&gt;
+  &lt;a href=&quot;https://d3ctxlq1ktw2nl.cloudfront.net/staging/2026-11-2/438219139-44100-2-6bf2f3e431dc5.m4a&quot;&gt;
+      Download audio
+  &lt;/a&gt;
+&lt;/audio&gt;
+
+&lt;div&gt;
+
+  &lt;h2 id=&quot;news&quot;&gt; News
+    
+  &lt;/h2&gt;
+  
+    &lt;ul&gt;
+      
+      
+      &lt;li id=&quot;disclosure-of-a-medium-severity-vulnerability-in-bitcoin-core&quot; class=&quot;anchor-list&quot;&gt;
+        &lt;p&gt;
+          &lt;a href=&quot;#disclosure-of-a-medium-severity-vulnerability-in-bitcoin-core&quot; class=&quot;anchor-list-link&quot;&gt;●&lt;/a&gt;
+          Disclosure of a medium-severity vulnerability in Bitcoin Core
+          (&lt;a href=&quot;javascript:void(0)&quot; title=&quot;Play this segment of the podcast&quot; onclick=&quot;seek(&apos;16:58&apos;)&quot; class=&quot;seek&quot;&gt;16:58&lt;/a&gt;&lt;noscript&gt;16:58&lt;/noscript&gt;)
+&lt;a href=&quot;/en/newsletters/2026/11/27/#disclosure-of-a-medium-severity-vulnerability-in-bitcoin-core&quot;&gt;
+    &lt;i class=&quot;fa fa-link&quot; title=&quot;Link to related content&quot;&gt;&lt;/i&gt;
+&lt;/a&gt;
+
+
+        &lt;/p&gt;
+      &lt;/li&gt;
+      
+      
+      &lt;li id=&quot;disclosure-of-a-dos-vulnerability-in-cln&quot; class=&quot;anchor-list&quot;&gt;
+        &lt;p&gt;
+          &lt;a href=&quot;#disclosure-of-a-dos-vulnerability-in-cln&quot; class=&quot;anchor-list-link&quot;&gt;●&lt;/a&gt;
+          Disclosure of a DoS vulnerability in CLN
+          (&lt;a href=&quot;javascript:void(0)&quot; title=&quot;Play this segment of the podcast&quot; onclick=&quot;seek(&apos;0:44&apos;)&quot; class=&quot;seek&quot;&gt;0:44&lt;/a&gt;&lt;noscript&gt;0:44&lt;/noscript&gt;)
+&lt;a href=&quot;/en/newsletters/2026/11/27/#disclosure-of-a-dos-vulnerability-in-cln&quot;&gt;
+    &lt;i class=&quot;fa fa-link&quot; title=&quot;Link to related content&quot;&gt;&lt;/i&gt;
+&lt;/a&gt;
+
+
+        &lt;/p&gt;
+      &lt;/li&gt;
+      
+      
+      &lt;li id=&quot;discussion-on-refreshing-bip-editors&quot; class=&quot;anchor-list&quot;&gt;
+        &lt;p&gt;
+          &lt;a href=&quot;#discussion-on-refreshing-bip-editors&quot; class=&quot;anchor-list-link&quot;&gt;●&lt;/a&gt;
+          Discussion on refreshing BIP editors
+          (&lt;a href=&quot;javascript:void(0)&quot; title=&quot;Play this segment of the podcast&quot; onclick=&quot;seek(&apos;25:56&apos;)&quot; class=&quot;seek&quot;&gt;25:56&lt;/a&gt;&lt;noscript&gt;25:56&lt;/noscript&gt;)
+&lt;a href=&quot;/en/newsletters/2026/11/27/#discussion-on-refreshing-bip-editors&quot;&gt;
+    &lt;i class=&quot;fa fa-link&quot; title=&quot;Link to related content&quot;&gt;&lt;/i&gt;
+&lt;/a&gt;
+
+
+        &lt;/p&gt;
+      &lt;/li&gt;
+      
+    &lt;/ul&gt;
+  
+
+  &lt;h2 id=&quot;selected-q-a-from-bitcoin-stack-exchange&quot;&gt; Selected Q&amp;amp;A from Bitcoin Stack Exchange
+    
+  &lt;/h2&gt;
+  
+    &lt;ul&gt;
+      
+      
+      &lt;li id=&quot;why-does-a-policy-that-is-valid-with-rust-miniscript-throw-a-compile-error-on-the-sipa-site&quot; class=&quot;anchor-list&quot;&gt;
+        &lt;p&gt;
+          &lt;a href=&quot;#why-does-a-policy-that-is-valid-with-rust-miniscript-throw-a-compile-error-on-the-sipa-site&quot; class=&quot;anchor-list-link&quot;&gt;●&lt;/a&gt;
+          Why does a policy that is valid with rust-miniscript throw a compile error on the sipa site?
+          (&lt;a href=&quot;javascript:void(0)&quot; title=&quot;Play this segment of the podcast&quot; onclick=&quot;seek(&apos;41:56&apos;)&quot; class=&quot;seek&quot;&gt;41:56&lt;/a&gt;&lt;noscript&gt;41:56&lt;/noscript&gt;)
+&lt;a href=&quot;/en/newsletters/2026/11/27/#why-does-a-policy-that-is-valid-with-rust-miniscript-throw-a-compile-error-on-the-sipa-site&quot;&gt;
+    &lt;i class=&quot;fa fa-link&quot; title=&quot;Link to related content&quot;&gt;&lt;/i&gt;
+&lt;/a&gt;
+
+
+        &lt;/p&gt;
+      &lt;/li&gt;
+      
+      
+      &lt;li id=&quot;how-can-i-repair-corrupted-undo-data-rev-dat-checksum-mismatch-without-a-full-reindex&quot; class=&quot;anchor-list&quot;&gt;
+        &lt;p&gt;
+          &lt;a href=&quot;#how-can-i-repair-corrupted-undo-data-rev-dat-checksum-mismatch-without-a-full-reindex&quot; class=&quot;anchor-list-link&quot;&gt;●&lt;/a&gt;
+          How can I repair corrupted undo data (rev*.dat checksum mismatch) without a full reindex?
+          (&lt;a href=&quot;javascript:void(0)&quot; title=&quot;Play this segment of the podcast&quot; onclick=&quot;seek(&apos;44:38&apos;)&quot; class=&quot;seek&quot;&gt;44:38&lt;/a&gt;&lt;noscript&gt;44:38&lt;/noscript&gt;)
+&lt;a href=&quot;/en/newsletters/2026/11/27/#how-can-i-repair-corrupted-undo-data-rev-dat-checksum-mismatch-without-a-full-reindex&quot;&gt;
+    &lt;i class=&quot;fa fa-link&quot; title=&quot;Link to related content&quot;&gt;&lt;/i&gt;
+&lt;/a&gt;
+
+
+        &lt;/p&gt;
+      &lt;/li&gt;
+      
+      
+      &lt;li id=&quot;why-does-no-bitcoin-opcode-push-data-about-the-spending-transaction-onto-the-stack&quot; class=&quot;anchor-list&quot;&gt;
+        &lt;p&gt;
+          &lt;a href=&quot;#why-does-no-bitcoin-opcode-push-data-about-the-spending-transaction-onto-the-stack&quot; class=&quot;anchor-list-link&quot;&gt;●&lt;/a&gt;
+          Why does no Bitcoin opcode push data about the spending transaction onto the stack?
+          (&lt;a href=&quot;javascript:void(0)&quot; title=&quot;Play this segment of the podcast&quot; onclick=&quot;seek(&apos;49:03&apos;)&quot; class=&quot;seek&quot;&gt;49:03&lt;/a&gt;&lt;noscript&gt;49:03&lt;/noscript&gt;)
+&lt;a href=&quot;/en/newsletters/2026/11/27/#why-does-no-bitcoin-opcode-push-data-about-the-spending-transaction-onto-the-stack&quot;&gt;
+    &lt;i class=&quot;fa fa-link&quot; title=&quot;Link to related content&quot;&gt;&lt;/i&gt;
+&lt;/a&gt;
+
+
+        &lt;/p&gt;
+      &lt;/li&gt;
+      
+    &lt;/ul&gt;
+  
+
+  &lt;h2 id=&quot;releases-and-release-candidates&quot;&gt; Releases and release candidates
+    
+  &lt;/h2&gt;
+  
+    &lt;ul&gt;
+      
+      
+      &lt;li id=&quot;bitcoin-core-31-3&quot; class=&quot;anchor-list&quot;&gt;
+        &lt;p&gt;
+          &lt;a href=&quot;#bitcoin-core-31-3&quot; class=&quot;anchor-list-link&quot;&gt;●&lt;/a&gt;
+          Bitcoin Core 31.3
+          (&lt;a href=&quot;javascript:void(0)&quot; title=&quot;Play this segment of the podcast&quot; onclick=&quot;seek(&apos;53:28&apos;)&quot; class=&quot;seek&quot;&gt;53:28&lt;/a&gt;&lt;noscript&gt;53:28&lt;/noscript&gt;)
+&lt;a href=&quot;/en/newsletters/2026/11/27/#bitcoin-core-31-3&quot;&gt;
+    &lt;i class=&quot;fa fa-link&quot; title=&quot;Link to related content&quot;&gt;&lt;/i&gt;
+&lt;/a&gt;
+
+
+        &lt;/p&gt;
+      &lt;/li&gt;
+      
+    &lt;/ul&gt;
+  
+
+  &lt;h2 id=&quot;notable-code-and-documentation-changes&quot;&gt; Notable code and documentation changes
+    
+  &lt;/h2&gt;
+  
+    &lt;ul&gt;
+      
+      
+      &lt;li id=&quot;bitcoin-core-36387&quot; class=&quot;anchor-list&quot;&gt;
+        &lt;p&gt;
+          &lt;a href=&quot;#bitcoin-core-36387&quot; class=&quot;anchor-list-link&quot;&gt;●&lt;/a&gt;
+          Bitcoin Core #36387
+          (&lt;a href=&quot;javascript:void(0)&quot; title=&quot;Play this segment of the podcast&quot; onclick=&quot;seek(&apos;53:50&apos;)&quot; class=&quot;seek&quot;&gt;53:50&lt;/a&gt;&lt;noscript&gt;53:50&lt;/noscript&gt;)
+&lt;a href=&quot;/en/newsletters/2026/11/27/#bitcoin-core-36387&quot;&gt;
+    &lt;i class=&quot;fa fa-link&quot; title=&quot;Link to related content&quot;&gt;&lt;/i&gt;
+&lt;/a&gt;
+
+
+        &lt;/p&gt;
+      &lt;/li&gt;
+      
+      
+      &lt;li id=&quot;bips-2301&quot; class=&quot;anchor-list&quot;&gt;
+        &lt;p&gt;
+          &lt;a href=&quot;#bips-2301&quot; class=&quot;anchor-list-link&quot;&gt;●&lt;/a&gt;
+          BIPs #2301
+          (&lt;a href=&quot;javascript:void(0)&quot; title=&quot;Play this segment of the podcast&quot; onclick=&quot;seek(&apos;58:07&apos;)&quot; class=&quot;seek&quot;&gt;58:07&lt;/a&gt;&lt;noscript&gt;58:07&lt;/noscript&gt;)
+&lt;a href=&quot;/en/newsletters/2026/11/27/#bips-2301&quot;&gt;
+    &lt;i class=&quot;fa fa-link&quot; title=&quot;Link to related content&quot;&gt;&lt;/i&gt;
+&lt;/a&gt;
+
+
+        &lt;/p&gt;
+      &lt;/li&gt;
+      
+      
+      &lt;li id=&quot;core-lightning-9718&quot; class=&quot;anchor-list&quot;&gt;
+        &lt;p&gt;
+          &lt;a href=&quot;#core-lightning-9718&quot; class=&quot;anchor-list-link&quot;&gt;●&lt;/a&gt;
+          Core Lightning #9718
+          (&lt;a href=&quot;javascript:void(0)&quot; title=&quot;Play this segment of the podcast&quot; onclick=&quot;seek(&apos;1:00:09&apos;)&quot; class=&quot;seek&quot;&gt;1:00:09&lt;/a&gt;&lt;noscript&gt;1:00:09&lt;/noscript&gt;)
+&lt;a href=&quot;/en/newsletters/2026/11/27/#core-lightning-9718&quot;&gt;
+    &lt;i class=&quot;fa fa-link&quot; title=&quot;Link to related content&quot;&gt;&lt;/i&gt;
+&lt;/a&gt;
+
+
+        &lt;/p&gt;
+      &lt;/li&gt;
+      
+      
+      &lt;li id=&quot;ldk-5663&quot; class=&quot;anchor-list&quot;&gt;
+        &lt;p&gt;
+          &lt;a href=&quot;#ldk-5663&quot; class=&quot;anchor-list-link&quot;&gt;●&lt;/a&gt;
+          LDK #5663
+          (&lt;a href=&quot;javascript:void(0)&quot; title=&quot;Play this segment of the podcast&quot; onclick=&quot;seek(&apos;1:02:18&apos;)&quot; class=&quot;seek&quot;&gt;1:02:18&lt;/a&gt;&lt;noscript&gt;1:02:18&lt;/noscript&gt;)
+&lt;a href=&quot;/en/newsletters/2026/11/27/#ldk-5663&quot;&gt;
+    &lt;i class=&quot;fa fa-link&quot; title=&quot;Link to related content&quot;&gt;&lt;/i&gt;
+&lt;/a&gt;
+
+
+        &lt;/p&gt;
+      &lt;/li&gt;
+      
+      
+      &lt;li id=&quot;ldk-5678&quot; class=&quot;anchor-list&quot;&gt;
+        &lt;p&gt;
+          &lt;a href=&quot;#ldk-5678&quot; class=&quot;anchor-list-link&quot;&gt;●&lt;/a&gt;
+          LDK #5678
+          (&lt;a href=&quot;javascript:void(0)&quot; title=&quot;Play this segment of the podcast&quot; onclick=&quot;seek(&apos;1:06:37&apos;)&quot; class=&quot;seek&quot;&gt;1:06:37&lt;/a&gt;&lt;noscript&gt;1:06:37&lt;/noscript&gt;)
+&lt;a href=&quot;/en/newsletters/2026/11/27/#ldk-5678&quot;&gt;
+    &lt;i class=&quot;fa fa-link&quot; title=&quot;Link to related content&quot;&gt;&lt;/i&gt;
+&lt;/a&gt;
+
+
+        &lt;/p&gt;
+      &lt;/li&gt;
+      
+      
+      &lt;li id=&quot;lnd-11607&quot; class=&quot;anchor-list&quot;&gt;
+        &lt;p&gt;
+          &lt;a href=&quot;#lnd-11607&quot; class=&quot;anchor-list-link&quot;&gt;●&lt;/a&gt;
+          LND #11607
+          (&lt;a href=&quot;javascript:void(0)&quot; title=&quot;Play this segment of the podcast&quot; onclick=&quot;seek(&apos;1:08:59&apos;)&quot; class=&quot;seek&quot;&gt;1:08:59&lt;/a&gt;&lt;noscript&gt;1:08:59&lt;/noscript&gt;)
+&lt;a href=&quot;/en/newsletters/2026/11/27/#lnd-11607&quot;&gt;
+    &lt;i class=&quot;fa fa-link&quot; title=&quot;Link to related content&quot;&gt;&lt;/i&gt;
+&lt;/a&gt;
+
+
+        &lt;/p&gt;
+      &lt;/li&gt;
+      
+      
+      &lt;li id=&quot;lnd-11247&quot; class=&quot;anchor-list&quot;&gt;
+        &lt;p&gt;
+          &lt;a href=&quot;#lnd-11247&quot; class=&quot;anchor-list-link&quot;&gt;●&lt;/a&gt;
+          LND #11247
+          (&lt;a href=&quot;javascript:void(0)&quot; title=&quot;Play this segment of the podcast&quot; onclick=&quot;seek(&apos;1:10:04&apos;)&quot; class=&quot;seek&quot;&gt;1:10:04&lt;/a&gt;&lt;noscript&gt;1:10:04&lt;/noscript&gt;)
+&lt;a href=&quot;/en/newsletters/2026/11/27/#lnd-11247&quot;&gt;
+    &lt;i class=&quot;fa fa-link&quot; title=&quot;Link to related content&quot;&gt;&lt;/i&gt;
+&lt;/a&gt;
+
+
+        &lt;/p&gt;
+      &lt;/li&gt;
+      
+      
+      &lt;li id=&quot;lnd-11268&quot; class=&quot;anchor-list&quot;&gt;
+        &lt;p&gt;
+          &lt;a href=&quot;#lnd-11268&quot; class=&quot;anchor-list-link&quot;&gt;●&lt;/a&gt;
+          LND #11268
+          (&lt;a href=&quot;javascript:void(0)&quot; title=&quot;Play this segment of the podcast&quot; onclick=&quot;seek(&apos;1:12:12&apos;)&quot; class=&quot;seek&quot;&gt;1:12:12&lt;/a&gt;&lt;noscript&gt;1:12:12&lt;/noscript&gt;)
+&lt;a href=&quot;/en/newsletters/2026/11/27/#lnd-11268&quot;&gt;
+    &lt;i class=&quot;fa fa-link&quot; title=&quot;Link to related content&quot;&gt;&lt;/i&gt;
+&lt;/a&gt;
+
+
+        &lt;/p&gt;
+      &lt;/li&gt;
+      
+      
+      &lt;li id=&quot;rust-bitcoin-7160&quot; class=&quot;anchor-list&quot;&gt;
+        &lt;p&gt;
+          &lt;a href=&quot;#rust-bitcoin-7160&quot; class=&quot;anchor-list-link&quot;&gt;●&lt;/a&gt;
+          Rust Bitcoin #7160
+          (&lt;a href=&quot;javascript:void(0)&quot; title=&quot;Play this segment of the podcast&quot; onclick=&quot;seek(&apos;1:15:23&apos;)&quot; class=&quot;seek&quot;&gt;1:15:23&lt;/a&gt;&lt;noscript&gt;1:15:23&lt;/noscript&gt;)
+&lt;a href=&quot;/en/newsletters/2026/11/27/#rust-bitcoin-7160&quot;&gt;
+    &lt;i class=&quot;fa fa-link&quot; title=&quot;Link to related content&quot;&gt;&lt;/i&gt;
+&lt;/a&gt;
+
+
+        &lt;/p&gt;
+      &lt;/li&gt;
+      
+      
+      &lt;li id=&quot;btcpay-server-7846&quot; class=&quot;anchor-list&quot;&gt;
+        &lt;p&gt;
+          &lt;a href=&quot;#btcpay-server-7846&quot; class=&quot;anchor-list-link&quot;&gt;●&lt;/a&gt;
+          BTCPay Server #7846
+          (&lt;a href=&quot;javascript:void(0)&quot; title=&quot;Play this segment of the podcast&quot; onclick=&quot;seek(&apos;1:16:29&apos;)&quot; class=&quot;seek&quot;&gt;1:16:29&lt;/a&gt;&lt;noscript&gt;1:16:29&lt;/noscript&gt;)
+&lt;a href=&quot;/en/newsletters/2026/11/27/#btcpay-server-7846&quot;&gt;
+    &lt;i class=&quot;fa fa-link&quot; title=&quot;Link to related content&quot;&gt;&lt;/i&gt;
+&lt;/a&gt;
+
+
+        &lt;/p&gt;
+      &lt;/li&gt;
+      
+      
+      &lt;li id=&quot;btcpay-server-7850&quot; class=&quot;anchor-list&quot;&gt;
+        &lt;p&gt;
+          &lt;a href=&quot;#btcpay-server-7850&quot; class=&quot;anchor-list-link&quot;&gt;●&lt;/a&gt;
+          BTCPay Server #7850
+          (&lt;a href=&quot;javascript:void(0)&quot; title=&quot;Play this segment of the podcast&quot; onclick=&quot;seek(&apos;1:18:48&apos;)&quot; class=&quot;seek&quot;&gt;1:18:48&lt;/a&gt;&lt;noscript&gt;1:18:48&lt;/noscript&gt;)
+&lt;a href=&quot;/en/newsletters/2026/11/27/#btcpay-server-7850&quot;&gt;
+    &lt;i class=&quot;fa fa-link&quot; title=&quot;Link to related content&quot;&gt;&lt;/i&gt;
+&lt;/a&gt;
+
+
+        &lt;/p&gt;
+      &lt;/li&gt;
+      
+    &lt;/ul&gt;
+  
+
+&lt;/div&gt;
+
+&lt;h2 id=&quot;transcription&quot;&gt;Transcription&lt;/h2&gt;
+
+&lt;p&gt;&lt;em&gt;transcription coming soon&lt;/em&gt;&lt;/p&gt;</content>
+
+      
+      
+      
+      
+      
+
+      <author>
+          <name>Bitcoin Optech</name>
+        
+        
+      </author>
+
+      
+
+      
+
+      
+        <summary type="html">Mark “Murch” Erhardt, Gustavo Flores Echaiz, and Mike Schmidt are joined by Nishant Bansal to discuss Newsletter #433.</summary>
+      
+
+      
+      
+        
+        <media:thumbnail xmlns:media="http://search.yahoo.com/mrss/" url="https://bitcoinops.org/img/logos/optech-notext.png" />
+      
+    </entry>
+  
+    </feed>

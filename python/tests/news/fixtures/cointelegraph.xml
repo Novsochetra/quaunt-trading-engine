@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:media="http://search.yahoo.com/mrss/" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:wfw="http://wellformedweb.org/CommentAPI/" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:sy="http://purl.org/rss/1.0/modules/syndication/" xmlns:slash="http://purl.org/rss/1.0/modules/slash/">
+  <channel>
+    <title>Cointelegraph.com News</title>
+    <link>https://cointelegraph.com</link>
+    <atom:link href="https://cointelegraph.com/rss" rel="self" type="application/rss+xml"/>
+    <description>Cointelegraph covers fintech, blockchain and Bitcoin bringing you the latest crypto news and analyses on the future of money.</description>
+    <generator>cointelegraph.com</generator>
+    <lastBuildDate>Fri, 11 Dec 2026 09:56:58 +0000</lastBuildDate>
+    <language>en</language>
+    <sy:updatePeriod>hourly</sy:updatePeriod>
+    <sy:updateFrequency>1</sy:updateFrequency>
+    <image>
+      <title>Cointelegraph.com News</title>
+      <link>https://cointelegraph.com</link>
+      <url>https://s3.cointelegraph.com/storage/uploads/view/b9ea15d46738b4df64e6e100ab59b373.png</url>
+      <description>Cointelegraph covers fintech, blockchain and Bitcoin bringing you the latest crypto news and analyses on the future of money.</description>
+    </image>
+    <item>
+      <title>Washington state judge rules Coinbase staking is not a security</title>
+      <pubDate>Fri, 11 Dec 2026 09:14:53 +0000</pubDate>
+      <atom:updated>Fri, 11 Dec 2026 09:25:38 +0000</atom:updated>
+      <guid isPermaLink="true">https://cointelegraph.com/news/washington-judge-rules-coinbase-staking-service-not-securities</guid>
+      <link><![CDATA[https://cointelegraph.com/news/washington-judge-rules-coinbase-staking-service-not-securities?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound]]></link>
+      <description><![CDATA[<p style="float:right; margin:0 0 10px 15px; width:240px;"><img src="https://s3-images.ctmedia.io/media/article-covers/2026/12/01M9J1JRZP0MSD8QX0DQSQTF5F/hi-the-action-against-coinbase-is-bad-news-2.jpg" alt="Washington state judge rules Coinbase staking is not a security" class="type:primaryImage"></p><p>A Washington judge set aside a proposed $4 million fine against Coinbase, ruling that its staking service does not constitute a securities offering.</p>]]></description>
+      <dc:creator>Cointelegraph by Zoltan Vardai</dc:creator>
+      <media:content url="https://s3-images.ctmedia.io/media/article-covers/2026/12/01M9J1JRZP0MSD8QX0DQSQTF5F/hi-the-action-against-coinbase-is-bad-news-2.jpg" fileSize="322356" type="image/jpeg" medium="image" height="966" width="1450">
+        <credit>Cointelegraph</credit>
+        <media:credit role="publishing company">Cointelegraph</media:credit>
+      </media:content>
+      <enclosure url="https://s3-images.ctmedia.io/media/article-covers/2026/12/01M9J1JRZP0MSD8QX0DQSQTF5F/hi-the-action-against-coinbase-is-bad-news-2.jpg" length="322356" type="image/jpeg"/>
+      <category>Latest News</category>
+    </item>
+    <item>
+      <title>Ledger users urged to update devices over Bitcoin Taproot flaw</title>
+      <pubDate>Fri, 11 Dec 2026 00:11:47 +0000</pubDate>
+      <atom:updated>Fri, 11 Dec 2026 09:45:43 +0000</atom:updated>
+      <guid isPermaLink="true">https://cointelegraph.com/news/outdated-ledger-users-warned-of-possible-bitcoin-taproot-security-flaw</guid>
+      <link><![CDATA[https://cointelegraph.com/news/outdated-ledger-users-warned-of-possible-bitcoin-taproot-security-flaw?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound]]></link>
+      <description><![CDATA[<p style="float:right; margin:0 0 10px 15px; width:240px;"><img src="https://s3-images.ctmedia.io/media/article-covers/2026/12/01M9H60SEGP3AST1KRE2AGQ78M/hi-ledger-nano-s-plus-review-unlocking-features-security-and-performance.jpg" alt="Ledger users urged to update devices over Bitcoin Taproot flaw" class="type:primaryImage"></p><p>Satflow co-founder Robert Clarke said he has helped several users over the past few days whose Taproot addresses were emptied.</p>]]></description>
+      <dc:creator>Cointelegraph by Felix Ng</dc:creator>
+      <media:content url="https://s3-images.ctmedia.io/media/article-covers/2026/12/01M9H60SEGP3AST1KRE2AGQ78M/hi-ledger-nano-s-plus-review-unlocking-features-security-and-performance.jpg" fileSize="571282" type="image/jpeg" medium="image" height="966" width="1450">
+        <credit>Cointelegraph</credit>
+        <media:credit role="publishing company">Cointelegraph</media:credit>
+      </media:content>
+      <enclosure url="https://s3-images.ctmedia.io/media/article-covers/2026/12/01M9H60SEGP3AST1KRE2AGQ78M/hi-ledger-nano-s-plus-review-unlocking-features-security-and-performance.jpg" length="571282" type="image/jpeg"/>
+      <category>Latest News</category>
+    </item>
+    <item>
+      <title>US inflation holds at 3.7%, offers little relief for battered crypto markets</title>
+      <pubDate>Thu, 10 Dec 2026 17:30:39 +0000</pubDate>
+      <atom:updated>Fri, 11 Dec 2026 00:20:48 +0000</atom:updated>
+      <guid isPermaLink="true">https://cointelegraph.com/news/us-inflation-cpi-november-little-relief-battered-crypto-markets</guid>
+      <link><![CDATA[https://cointelegraph.com/news/us-inflation-cpi-november-little-relief-battered-crypto-markets?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound]]></link>
+      <description><![CDATA[<p style="float:right; margin:0 0 10px 15px; width:240px;"><img src="https://s3-images.ctmedia.io/media/article-covers/2026/09/01M25WNWCPP6BF687FEHQSBZ6X/money-dollar-calculator-inflation.jpg" alt="US inflation holds at 3.7%, offers little relief for battered crypto markets" class="type:primaryImage"></p><p>US consumer prices fell 0.1% in November, but persistent inflation and the prospect of further Fed rate hikes in 2027 could weigh on crypto markets.</p>]]></description>
+      <dc:creator>Cointelegraph by Jona Jaupi</dc:creator>
+      <media:content url="https://s3-images.ctmedia.io/media/article-covers/2026/09/01M25WNWCPP6BF687FEHQSBZ6X/money-dollar-calculator-inflation.jpg" fileSize="543727" type="image/jpeg" medium="image" height="967" width="1450">
+        <credit>Cointelegraph</credit>
+        <media:credit role="publishing company">Cointelegraph</media:credit>
+      </media:content>
+      <enclosure url="https://s3-images.ctmedia.io/media/article-covers/2026/09/01M25WNWCPP6BF687FEHQSBZ6X/money-dollar-calculator-inflation.jpg" length="543727" type="image/jpeg"/>
+      <category>Latest News</category>
+    </item>
+    <item>
+      <title>Bitcoin loses $50K as ‘all hawkish’ Fed meeting weighs on stock futures</title>
+      <pubDate>Thu, 10 Dec 2026 11:34:16 +0000</pubDate>
+      <atom:updated>Thu, 10 Dec 2026 13:16:49 +0000</atom:updated>
+      <guid isPermaLink="true">https://cointelegraph.com/markets/bitcoin-loses-50k-all-hawkish-fed-meeting-stock-futures</guid>
+      <link><![CDATA[https://cointelegraph.com/markets/bitcoin-loses-50k-all-hawkish-fed-meeting-stock-futures?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound]]></link>
+      <description><![CDATA[<p style="float:right; margin:0 0 10px 15px; width:240px;"><img src="https://s3-images.ctmedia.io/media/article-covers/2026/12/01M9FRWKN45H2VG076E7Y778NE/big-wave-bitcoin-market-fall-960x640.webp" alt="Bitcoin loses $50K as ‘all hawkish’ Fed meeting weighs on stock futures" class="type:primaryImage"></p><p>Bitcoin faced renewed selling pressure near its realized price and risks a record streak of 10 consecutive weekly losses if it closes below $46,400.</p>]]></description>
+      <dc:creator>Cointelegraph by William Suberg</dc:creator>
+      <media:content url="https://s3-images.ctmedia.io/media/article-covers/2026/12/01M9FRWKN45H2VG076E7Y778NE/big-wave-bitcoin-market-fall-960x640.webp" fileSize="99564" type="image/webp" medium="image" height="640" width="960">
+        <credit>Cointelegraph</credit>
+        <media:credit role="publishing company">Cointelegraph</media:credit>
+      </media:content>
+      <enclosure url="https://s3-images.ctmedia.io/media/article-covers/2026/12/01M9FRWKN45H2VG076E7Y778NE/big-wave-bitcoin-market-fall-960x640.webp" length="99564" type="image/webp"/>
+      <category>Markets</category>
+    </item>
+    <item>
+      <title>Fed raises rates by 25 basis points, projects further hikes in 2027</title>
+      <pubDate>Wed, 09 Dec 2026 19:05:45 +0000</pubDate>
+      <atom:updated>Thu, 10 Dec 2026 06:48:33 +0000</atom:updated>
+      <guid isPermaLink="true">https://cointelegraph.com/news/fed-raises-interest-rates-25-basis-points-crypto-investors-eye-2027-outlook</guid>
+      <link><![CDATA[https://cointelegraph.com/news/fed-raises-interest-rates-25-basis-points-crypto-investors-eye-2027-outlook?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound]]></link>
+      <description><![CDATA[<p style="float:right; margin:0 0 10px 15px; width:240px;"><img src="https://s3-images.ctmedia.io/media/article-covers/2026/12/01M9E26R13N4H1C1C29N9AZAZ4/kevin-warsh-fed-2.jpg" alt="Fed raises rates by 25 basis points, projects further hikes in 2027" class="type:primaryImage"></p><p>The Federal Reserve raised interest rates as inflation remains above its 2% target, with crypto investors focused on the outlook for 2027.</p>]]></description>
+      <dc:creator>Cointelegraph by Jona Jaupi</dc:creator>
+      <media:content url="https://s3-images.ctmedia.io/media/article-covers/2026/12/01M9E26R13N4H1C1C29N9AZAZ4/kevin-warsh-fed-2.jpg" fileSize="907670" type="image/jpeg" medium="image" height="966" width="1450">
+        <credit>Cointelegraph</credit>
+        <media:credit role="publishing company">Cointelegraph</media:credit>
+      </media:content>
+      <enclosure url="https://s3-images.ctmedia.io/media/article-covers/2026/12/01M9E26R13N4H1C1C29N9AZAZ4/kevin-warsh-fed-2.jpg" length="907670" type="image/jpeg"/>
+      <category>Latest News</category>
+    </item>
+  </channel>
+</rss>

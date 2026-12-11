@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+    <channel>
+        <title>Bitcoin Core</title>
+        <description></description>
+        <link>https://bitcoincore.org</link>
+        <atom:link href="https://bitcoincore.org/en/rss.xml" rel="self" type="application/rss+xml" />
+        
+        
+        
+        
+        <item>
+            <title>Bitcoin Core 30.5 released</title>
+            <description>&lt;p&gt;Bitcoin Core version 30.5 is now available for &lt;a href=&quot;/en/download&quot;&gt;download&lt;/a&gt;.  See the &lt;a href=&quot;/en/releases/30.5/&quot;&gt;release notes&lt;/a&gt; for more information about the
+bug fixes in this release.&lt;/p&gt;
+
+&lt;p&gt;If you have any questions, please stop by the #bitcoin IRC chatroom
+(&lt;a href=&quot;irc://irc.libera.chat/bitcoin&quot;&gt;IRC&lt;/a&gt;, &lt;a href=&quot;https://web.libera.chat/#bitcoin&quot;&gt;web&lt;/a&gt;) and we’ll do our best to help you.&lt;/p&gt;
+
+</description>
+            <pubDate>Fri, 20 Nov 2026 00:00:00 -0500</pubDate>
+            <link>https://bitcoincore.org/en/2026/11/20/release-30.5/</link>
+            <guid isPermaLink="true">https://bitcoincore.org/en/2026/11/20/release-30.5/</guid>
+        </item>
+        
+        <item>
+            <title>Bitcoin Core 31.3 released</title>
+            <description>&lt;p&gt;Bitcoin Core version 31.3 is now available for &lt;a href=&quot;/en/download&quot;&gt;download&lt;/a&gt;.  See the &lt;a href=&quot;/en/releases/31.3/&quot;&gt;release notes&lt;/a&gt; for more information about the
+bug fixes in this release.&lt;/p&gt;
+
+&lt;p&gt;If you have any questions, please stop by the #bitcoin IRC chatroom
+(&lt;a href=&quot;irc://irc.libera.chat/bitcoin&quot;&gt;IRC&lt;/a&gt;, &lt;a href=&quot;https://web.libera.chat/#bitcoin&quot;&gt;web&lt;/a&gt;) and we’ll do our best to help you.&lt;/p&gt;
+
+</description>
+            <pubDate>Fri, 20 Nov 2026 00:00:00 -0500</pubDate>
+            <link>https://bitcoincore.org/en/2026/11/20/release-31.3/</link>
+            <guid isPermaLink="true">https://bitcoincore.org/en/2026/11/20/release-31.3/</guid>
+        </item>
+        
+        <item>
+            <title>CVE-2026-117348 - Node stall through duplicate orphan announcements</title>
+            <description>&lt;p&gt;A peer could stop a node from processing blocks and transactions temporarily by repeatedly announcing an orphan
+transaction with many missing parents. A fix was released in Bitcoin Core versions 30.5, 31.3 and
+32.1. Affected versions are 29.0 to 29.5, 30.0 to 30.4 and 31.0 to 31.2. The 29.x series has
+reached end of life and will not receive a fix.&lt;/p&gt;
+
+&lt;p&gt;This issue is considered &lt;strong&gt;Medium&lt;/strong&gt; severity and &lt;strong&gt;easily discoverable&lt;/strong&gt;.&lt;/p&gt;
+
+&lt;h2 id=&quot;details&quot;&gt;Details&lt;/h2&gt;
+
+&lt;p&gt;Bitcoin Core keeps transactions whose parents it has not yet seen (“orphans”) in its orphanage, and
+asks peers that announce an orphan for its missing parents. Since version 29.0, when a peer announces
+a transaction by wtxid and that transaction is in the orphanage, Bitcoin Core builds the list of the
+orphan’s parents and checks each one against its mempool and its filters of recently seen
+transactions, to decide whether to ask that peer for them.&lt;/p&gt;
+
+&lt;p&gt;A single &lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;inv&lt;/code&gt; message can carry up to 50,000 entries, and duplicate entries were not skipped. An
+attacker could send a node an orphan with thousands of missing parents, then send &lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;inv&lt;/code&gt; messages
+repeating its wtxid 50,000 times. Each such message stalls the node for over a dozen seconds, during
+which it processes no messages from other peers, including blocks.&lt;/p&gt;
+
+&lt;p&gt;The issue was fixed by processing each transaction announced in an &lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;inv&lt;/code&gt; message only once.&lt;/p&gt;
+
+&lt;h2 id=&quot;attribution&quot;&gt;Attribution&lt;/h2&gt;
+
+&lt;p&gt;This issue was discovered through an automated LLM scan, as part of Elias Rohrer’s &lt;a href=&quot;https://github.com/project-loupe/loupe&quot;&gt;Project
+Loupe&lt;/a&gt; at Spiral. The Loupe finding was validated and
+surfaced to the Bitcoin Core security team by Gregory Sanders.&lt;/p&gt;
+
+&lt;h2 id=&quot;timeline&quot;&gt;Timeline&lt;/h2&gt;
+
+&lt;ul&gt;
+  &lt;li&gt;2026-07-08 - Project Loupe reports the issue&lt;/li&gt;
+  &lt;li&gt;2026-08-04 - Stutxo independently reports the issue&lt;/li&gt;
+  &lt;li&gt;2026-08-04 - Gregory Sanders opens PR &lt;a href=&quot;https://github.com/bitcoin/bitcoin/pull/35878&quot;&gt;#35878&lt;/a&gt; with
+a fix&lt;/li&gt;
+  &lt;li&gt;2026-08-06 - PR #35878 is merged into master&lt;/li&gt;
+  &lt;li&gt;2026-10-27 - Bitcoin Core 32.1 is released with a fix&lt;/li&gt;
+  &lt;li&gt;2026-11-17 - The fix is backported to the 31.x branch in PR
+&lt;a href=&quot;https://github.com/bitcoin/bitcoin/pull/36892&quot;&gt;#36892&lt;/a&gt;&lt;/li&gt;
+  &lt;li&gt;2026-11-17 - The fix is backported to the 30.x branch in PR
+&lt;a href=&quot;https://github.com/bitcoin/bitcoin/pull/36893&quot;&gt;#36893&lt;/a&gt;&lt;/li&gt;
+  &lt;li&gt;2026-11-20 - Bitcoin Core 30.5 and 31.3 are released with a fix&lt;/li&gt;
+  &lt;li&gt;2026-11-20 - Public disclosure&lt;/li&gt;
+&lt;/ul&gt;
+
+</description>
+            <pubDate>Fri, 20 Nov 2026 00:00:00 -0500</pubDate>
+            <link>https://bitcoincore.org/en/2026/11/20/disclose-orphan-inv-stall/</link>
+            <guid isPermaLink="true">https://bitcoincore.org/en/2026/11/20/disclose-orphan-inv-stall/</guid>
+        </item>
+        
+        </channel>
+</rss>

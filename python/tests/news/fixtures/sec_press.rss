@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rss xmlns:dc="http://purl.org/dc/elements/1.1/" version="2.0" xml:base="https://www.sec.gov/">
+  <channel>
+    <title>Press Releases</title>
+    <link>https://www.sec.gov/</link>
+    <description>Official announcements highlighting recent actions taken by the SEC and other newsworthy information.</description>
+    <language>en</language>
+    
+    <item>
+  <title>    SEC Proposes Amendments to Modernize Investment Adviser Recordkeeping Rule and Address Off-Channel Communications by Investment Advisers, Broker-Dealers, and Other Registrants
+</title>
+  <link>https://www.sec.gov/newsroom/press-releases/2026-127-sec-proposes-amendments-modernize-investment-adviser-recordkeeping-rule-address-channel</link>
+  <description>The Securities and Exchange Commission today proposed amendments to modernize the recordkeeping rule under the Investment Advisers Act of 1940 to better reflect current business practices and technological capabilities. The Commission also proposed a…</description>
+  <pubDate>Thu, 10 Dec 2026 09:57:00 -0500</pubDate>
+    <dc:creator> </dc:creator>
+    <guid isPermaLink="false">e831043c-2f3b-4c9b-bb62-371f914a6865</guid>
+    </item>
+<item>
+  <title>  SEC Proposes Amendments to Broker-Dealer Financial Responsibility Requirements for Crypto Assets
+</title>
+  <link>https://www.sec.gov/newsroom/press-releases/2026-126-sec-proposes-amendments-broker-dealer-financial-responsibility-requirements-crypto-assets</link>
+  <description>The Securities and Exchange Commission today proposed amendments to existing rules, as well as a new rule, to provide a comprehensive framework for the application of the broker-dealer financial responsibility requirements to tokenized securities and non…</description>
+  <pubDate>Tue, 08 Dec 2026 09:06:33 -0500</pubDate>
+    <dc:creator> </dc:creator>
+    <guid isPermaLink="false">932ba271-9a95-4551-b7a8-1e0ac9114e3f</guid>
+    </item>
+<item>
+  <title>  SEC: Eight Entities Used Fake Crypto Asset Trading Platforms to Steal More Than $37 Million From U.S. Investors
+</title>
+  <link>https://www.sec.gov/newsroom/press-releases/2026-115-sec-eight-entities-used-fake-crypto-asset-trading-platforms-steal-more-37-million-us-investors</link>
+  <description>The Securities and Exchange Commission today charged eight Colorado-based entities, likely operated by individuals located overseas, for defrauding U.S. investors out of more than $37 million. The defendants allegedly lured investors to believe they were…</description>
+  <pubDate>Thu, 19 Nov 2026 09:39:02 -0500</pubDate>
+    <dc:creator> </dc:creator>
+    <guid isPermaLink="false">77d246bf-0461-4b0b-9d94-36dfdb30f94d</guid>
+    </item>
+</channel>
+</rss>

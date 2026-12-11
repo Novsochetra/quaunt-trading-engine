@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="us-ascii"?>
+<rss version="2.0">
+  <channel>
+    <title>U.S. Bureau of Economic Analysis</title>
+    <link>https://www.bea.gov</link>
+    <description>U.S. Bureau of Economic Analysis</description>
+    <pubDate>Thu, 10 Dec 2026 08:30:00 EST</pubDate>
+    <lastBuildDate>Thu, 10 Dec 2026 08:30:00 EST</lastBuildDate>
+    <image>
+      <url>https://www.bea.gov/favicon.ico</url>
+      <title>BEA - Bureau of Economic Analysis</title>
+      <link>https://www.bea.gov</link>
+      <width>88</width>
+      <height>31</height>
+    </image>
+    <language>en-us</language>
+    <ttl>17</ttl>
+    <item name="Real Personal Consumption Expenditures by State and Real Personal Income by State">
+      <dbId>
+      </dbId>
+      <title>Real Personal Consumption Expenditures by State and Real Personal Income by State, 2025</title>
+      <link>https://www.bea.gov/news/2026/real-personal-consumption-expenditures-state-and-real-personal-income-state-2025</link>
+      <guid isPermaLink="true">https://www.bea.gov/news/2026/real-personal-consumption-expenditures-state-and-real-personal-income-state-2025</guid>
+      <description><![CDATA[<p>Real personal consumption expenditures (PCE) by state increased in 47 states and the District of Columbia in 2025, with the percent change ranging from 5.6 percent in Florida to &ndash;0.1 percent in Nebraska and Utah and remained unchanged in South Dakota. Real PCE for the nation increased 2.6 percent in 2025.</p>
+<p>Real personal income increased in 47 states and the District of Columbia in 2025, with the percent change in real personal income ranging from 5.7 percent in West Virginia to &ndash;0.6 percent in Iowa. Real personal income for the nation increased 2.5 percent in 2025.</p>]]></description>
+      <data>
+        <main>
+          <current>
+            <infoDate>2025</infoDate>
+            <percentChange>
+            </percentChange>
+            <rateChange>
+            </rateChange>
+          </current>
+          <previous>
+            <infoDate>2024</infoDate>
+            <percentChange>
+            </percentChange>
+          </previous>
+        </main>
+      </data>
+      <NextReleaseDate>December 15, 2027</NextReleaseDate>
+      <unitsOfMeasure>BLN$</unitsOfMeasure>
+      <changeUnit>PCT</changeUnit>
+      <linkHistoric>https://apps.bea.gov/histdata/</linkHistoric>
+      <linkArchive>https://www.bea.gov/news/archive</linkArchive>
+      <pdf>https://www.bea.gov/sites/default/files/2026-12/rpp1226.pdf</pdf>
+      <pubDate>Thu, 10 Dec 2026 08:30:00 EST</pubDate>
+    </item>
+    <item name="U.S. International Trade in Goods and Services">
+      <dbId>102</dbId>
+      <title>U.S. International Trade in Goods and Services, October 2026</title>
+      <link>https://www.bea.gov/news/2026/us-international-trade-goods-and-services-october-2026</link>
+      <guid isPermaLink="true">https://www.bea.gov/news/2026/us-international-trade-goods-and-services-october-2026</guid>
+      <description><![CDATA[<p>The U.S. goods and services trade deficit increased in October 2026 according to the U.S. Bureau of Economic Analysis and the U.S. Census Bureau. The deficit increased from $104.5 billion in September (revised) to $120.3 billion in October, as imports increased more than exports. The goods deficit increased $14.6 billion in October to $150.3 billion. The services surplus decreased $1.2 billion in October to $30.0 billion.</p>]]></description>
+      <data>
+        <main>
+          <current>
+            <infoDate>October 2026</infoDate>
+            <percentChange>-$120.3 billion</percentChange>
+            <rateChange>
+            </rateChange>
+          </current>
+          <previous>
+            <infoDate>September 2026</infoDate>
+            <percentChange>-$104.5 billion</percentChange>
+          </previous>
+        </main>
+      </data>
+      <NextReleaseDate>January 7, 2027</NextReleaseDate>
+      <unitsOfMeasure>BLN$</unitsOfMeasure>
+      <changeUnit>PCT</changeUnit>
+      <linkHistoric>https://apps.bea.gov/histdata/</linkHistoric>
+      <linkArchive>https://www.bea.gov/news/archive</linkArchive>
+      <pdf>https://www.bea.gov/sites/default/files/2026-12/trad1026.pdf</pdf>
+      <pubDate>Tue, 08 Dec 2026 08:30:00 EST</pubDate>
+    </item>
+    <item name="GDP by County and Personal Income by County">
+      <dbId>
+      </dbId>
+      <title>GDP by County and Personal Income by County, 2025</title>
+      <link>https://www.bea.gov/news/2026/gdp-county-and-personal-income-county-2025</link>
+      <guid isPermaLink="true">https://www.bea.gov/news/2026/gdp-county-and-personal-income-county-2025</guid>
+      <description><![CDATA[<p>Real gross domestic product (GDP) increased in 2,131 counties, decreased in 947 counties, and was unchanged in 37 counties in 2025. County-level changes ranged from a 127.2 percent increase in Esmeralda County, NV, to a 32.4 percent decline in Haskell County, KS.</p><p>Personal income, in current dollars, increased in 3,087 counties, and decreased in 28 counties in 2025. County-level changes ranged from a 49.5 percent increase in Cochran County, TX, to a 16.9 percent decline in Haskell County, KS.</p>]]></description>
+      <data>
+        <main>
+          <current>
+            <infoDate>2025</infoDate>
+            <percentChange>
+            </percentChange>
+            <rateChange>
+            </rateChange>
+          </current>
+          <previous>
+            <infoDate>2024</infoDate>
+            <percentChange>
+            </percentChange>
+          </previous>
+        </main>
+      </data>
+      <NextReleaseDate>December 1, 2027</NextReleaseDate>
+      <unitsOfMeasure>BLN$</unitsOfMeasure>
+      <changeUnit>PCT</changeUnit>
+      <linkHistoric>https://apps.bea.gov/histdata/</linkHistoric>
+      <linkArchive>https://www.bea.gov/news/archive</linkArchive>
+      <pdf>https://www.bea.gov/sites/default/files/2026-12/lagdppi1226.pdf</pdf>
+      <pubDate>Wed, 02 Dec 2026 08:30:00 EST</pubDate>
+    </item>
+    </channel>
+</rss>

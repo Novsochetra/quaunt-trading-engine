@@ -1,0 +1,49 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<rss version="2.0">
+    <channel>
+        <title>FRB: Press Release - All Releases</title>
+        <link><![CDATA[https://www.federalreserve.gov/feeds/feeds.htm]]></link>
+        <description><![CDATA[All recent press releases from the Federal Reserve Board]]></description>
+        <language>en</language>
+        <item>
+            <title>Agencies issue final rules to modernize the regulatory capital framework and maintain the strength of the banking system</title>
+            <link><![CDATA[https://www.federalreserve.gov/newsevents/pressreleases/bcreg20261210a.htm]]></link>
+            <guid><![CDATA[https://www.federalreserve.gov/newsevents/pressreleases/bcreg20261210a.htm]]></guid>
+            <description><![CDATA[Agencies issue final rules to modernize the regulatory capital framework and maintain the strength of the banking system]]></description>
+            <category>Banking and Consumer Regulatory Policy</category>
+            <pubDate><![CDATA[Thu, 10 Dec 2026 16:45:00 GMT]]></pubDate>    
+        </item>
+        <item>
+            <title>Federal Reserve issues FOMC statement</title>
+            <link><![CDATA[https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm]]></link>
+            <guid><![CDATA[https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm]]></guid>
+            <description><![CDATA[Federal Reserve issues FOMC statement]]></description>
+            <category>Monetary Policy</category>
+            <pubDate><![CDATA[Wed, 9 Dec 2026 19:00:00 GMT]]></pubDate>    
+        </item>
+        <item>
+            <title>Federal Reserve Board and Federal Open Market Committee release economic projections from the December 8-9 FOMC meeting </title>
+            <link><![CDATA[https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209b.htm]]></link>
+            <guid><![CDATA[https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209b.htm]]></guid>
+            <description><![CDATA[Federal Reserve Board and Federal Open Market Committee release economic projections from the December 8-9 FOMC meeting ]]></description>
+            <category>Monetary Policy</category>
+            <pubDate><![CDATA[Wed, 9 Dec 2026 19:00:00 GMT]]></pubDate>    
+        </item>
+        <item>
+            <title>Minutes of the Federal Open Market Committee, October 27-28, 2026</title>
+            <link><![CDATA[https://www.federalreserve.gov/newsevents/pressreleases/monetary20261118a.htm]]></link>
+            <guid><![CDATA[https://www.federalreserve.gov/newsevents/pressreleases/monetary20261118a.htm]]></guid>
+            <description><![CDATA[Minutes of the Federal Open Market Committee, October 27-28, 2026]]></description>
+            <category>Monetary Policy</category>
+            <pubDate><![CDATA[Wed, 18 Nov 2026 19:00:00 GMT]]></pubDate>    
+        </item>
+        <item>
+            <title>Federal Reserve announces revised tentative schedule of Federal Open Market Committee meetings in 2027</title>
+            <link><![CDATA[https://www.federalreserve.gov/newsevents/pressreleases/monetary20261112a.htm]]></link>
+            <guid><![CDATA[https://www.federalreserve.gov/newsevents/pressreleases/monetary20261112a.htm]]></guid>
+            <description><![CDATA[Federal Reserve announces revised tentative schedule of Federal Open Market Committee meetings in 2027]]></description>
+            <category>Monetary Policy</category>
+            <pubDate><![CDATA[Thu, 12 Nov 2026 17:45:00 GMT]]></pubDate>    
+        </item>
+        </channel>
+</rss>

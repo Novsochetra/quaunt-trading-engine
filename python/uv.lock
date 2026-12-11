@@ -1576,6 +1576,7 @@ dependencies = [
     { name = "scikit-learn" },
     { name = "scipy" },
     { name = "statsmodels" },
+    { name = "threadpoolctl" },
 ]
 
 [package.optional-dependencies]
@@ -1607,6 +1608,7 @@ requires-dist = [
     { name = "scikit-learn", specifier = ">=1.5" },
     { name = "scipy", specifier = ">=1.13" },
     { name = "statsmodels", specifier = ">=0.14" },
+    { name = "threadpoolctl", specifier = ">=3" },
 ]
 provides-extras = ["ai"]
 

@@ -23,6 +23,7 @@ COMMAND_MODULES: tuple[str, ...] = (
     "quantlab.regime.cli",
     "quantlab.strategy.cli",
     "quantlab.validation.cli",
+    "quantlab.risk.cli",
     "quantlab.execution.cli",
     "quantlab.ai.cli",
 )

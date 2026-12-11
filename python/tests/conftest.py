@@ -10,6 +10,8 @@ from __future__ import annotations
 
 import os
 import secrets
+import time
+import warnings
 from collections.abc import Iterator
 from typing import Any
 
@@ -40,8 +42,21 @@ def database_url() -> Iterator[str]:
         migrate(url)
         yield url
     finally:
-        with psycopg.connect(ADMIN_URL, autocommit=True) as admin:
-            admin.execute(f'DROP DATABASE IF EXISTS "{name}" WITH (FORCE)')
+        _drop_database(name)
+
+
+def _drop_database(name: str, attempts: int = 5) -> None:
+    """Drop the session database; retries because FORCE cannot terminate autovacuum workers."""
+    last: Exception | None = None
+    for i in range(attempts):
+        try:
+            with psycopg.connect(ADMIN_URL, autocommit=True) as admin:
+                admin.execute(f'DROP DATABASE IF EXISTS "{name}" WITH (FORCE)')
+            return
+        except psycopg.Error as exc:  # pragma: no cover - timing dependent
+            last = exc
+            time.sleep(0.5 * (i + 1))
+    warnings.warn(f"could not drop test database {name}: {last}", stacklevel=2)
 
 
 @pytest.fixture

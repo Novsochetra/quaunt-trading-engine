@@ -108,8 +108,18 @@ class StrategySpecification(BaseModel):
     strategy_id: Annotated[str, Field(pattern="^[A-Z]{2,5}-\\d{3}$")]
     version: Annotated[str, Field(pattern="^\\d+\\.\\d+\\.\\d+$")]
     name: str
-    family: Literal[
-        "trend_following", "mean_reversion", "breakout", "momentum", "event_driven"
+    family: Annotated[
+        Literal[
+            "trend_following",
+            "mean_reversion",
+            "breakout",
+            "momentum",
+            "event_driven",
+            "benchmark",
+        ],
+        Field(
+            description="'benchmark' = reference strategy (e.g. buy-and-hold) used only for comparison; never a candidate."
+        ),
     ]
     stage: Literal[
         "research_candidate",

@@ -1147,7 +1147,10 @@ export interface StrategySpecification {
   strategy_id: string;
   version: SemVer;
   name: string;
-  family: "trend_following" | "mean_reversion" | "breakout" | "momentum" | "event_driven";
+  /**
+   * 'benchmark' = reference strategy (e.g. buy-and-hold) used only for comparison; never a candidate.
+   */
+  family: "trend_following" | "mean_reversion" | "breakout" | "momentum" | "event_driven" | "benchmark";
   stage: StrategyStage;
   instrument: InstrumentRef;
   timeframe: Timeframe;

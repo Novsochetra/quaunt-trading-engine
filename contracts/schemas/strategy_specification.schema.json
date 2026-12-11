@@ -55,8 +55,10 @@
         "mean_reversion",
         "breakout",
         "momentum",
-        "event_driven"
-      ]
+        "event_driven",
+        "benchmark"
+      ],
+      "description": "'benchmark' = reference strategy (e.g. buy-and-hold) used only for comparison; never a candidate."
     },
     "stage": {
       "$ref": "common.schema.json#/$defs/StrategyStage"

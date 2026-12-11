@@ -259,3 +259,13 @@ if assessment.decision != "approve":
 - [x] **Duplicate order prevention** - `test_duplicate_within_window`,
   `test_duplicate_window_boundary`, `test_duplicate_of_working_order`,
   `test_duplicates_always_rejected`.
+
+## Addendum (integration) - wind-down after revocation or expiry
+
+`check_permission(..., exposure_reducing=...)`: a permission that was granted for the exact
+strategy version/mode/instrument but is now **revoked or expired** still lets
+**exposure-reducing** orders pass `permission_not_revoked` / `permission_validity_window`, so a
+paused/retired strategy can always close its positions. All other permission checks (exact
+version, mode, instrument, policy, approval, live flag) still apply; new exposure and position
+flips are rejected. Tests: `test_permission.py::test_revoked_or_expired_permission_allows_exposure_reducing_wind_down`,
+`test_wind_down_still_requires_matching_version_and_mode`, `test_revoked_permission_does_not_allow_flip`.

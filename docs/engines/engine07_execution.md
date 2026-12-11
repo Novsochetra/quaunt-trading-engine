@@ -263,3 +263,12 @@ run demonstrates that the workflow is correct on real data, not that BTC-001 is 
 | API keys least-privilege, withdrawals disabled | operator checklist (section 7); keys never needed for paper; live construction refused without all gates |
 | Paper replay consistent with backtest | `test_paper_replay_matches_event_driven_backtest` |
 | Engine 06 paper-evidence interface | `test_health_reports_satisfy_engine06_paper_evidence` |
+
+## Addendum (integration) - wind-down after revocation
+
+Exits of an existing position are no longer blocked by a revoked/expired permission:
+`check_grant(..., wind_down=True)` for exits, the risk guard independently verifies the order is
+exposure-reducing, and migration `0702_execution_wind_down.sql` lets the orders trigger accept
+reduce-only orders of reduce-only, risk-approved requests after revocation. Entries still need an
+unrevoked permission. Test: `test_workflow.py::test_revocation_with_open_position_still_allows_wind_down`
+(the open trade closes exactly as in the unrevoked reference session; no new round trips).

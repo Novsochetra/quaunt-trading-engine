@@ -88,13 +88,15 @@ Status legend: `[x]` done (tests + acceptance criteria verified) · `[~]` in pro
 
 
 ## Engine 07 - Execution & Learning
-- [ ] Signal router, permission checker, pre-trade risk guard
-- [ ] Paper order manager (idempotent), position reconciliation
-- [ ] Trade journal, attribution, strategy health, research feedback
-- [ ] Live mode disabled behind explicit gates
-- [ ] Acceptance criteria verified
+- [x] Signal router, permission checker, pre-trade risk guard
+- [x] Paper order manager (idempotent), position reconciliation
+- [x] Trade journal, attribution, strategy health, research feedback
+- [x] Live mode disabled behind explicit gates
+- [x] Acceptance criteria verified
+  Evidence: `docs/engines/engine07_execution.md`. Paper replay == event-driven backtest (identical trades). Dev DB: BTC-001 has no permission (rejected by Engine 06) ⇒ refused. Exits allowed after revocation (wind-down, migration 0702). Live adapter refuses to construct by default; never exercised.
+
 
 ## Dashboard & integration
 - [x] Read API (`docs/engines/api_dashboard.md`)
 - [x] Dashboard (8 sections)
-- [ ] End-to-end pipeline test
+- [~] End-to-end pipeline test + daily pipeline + clean dev-DB rebuild (in progress)

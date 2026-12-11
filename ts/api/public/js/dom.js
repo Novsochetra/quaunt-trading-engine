@@ -144,4 +144,38 @@ export function fmtMetric(value, unit) {
   return `${fmtNum(value, 6)}${unit && unit !== "count" ? ` ${unit}` : ""}`;
 }
 
+const NUMERIC = /^[▲▼]?\s*[+\-−]?\s*[\d,]*\.?\d+\s*(%|bps|x)?$/;
+
+/**
+ * Make a rendered table easier to scan: numeric columns are right-aligned (header included), short
+ * values stay on one line, long prose wraps, and long tables scroll inside a capped height with a
+ * sticky header. Purely presentational; text content is never changed.
+ */
+export function polishTable(table, { maxRows = 12 } = {}) {
+  const head = table.tHead?.rows[0];
+  const body = table.tBodies[0];
+  if (!body) return table;
+  const cols = head ? head.cells.length : (body.rows[0]?.cells.length ?? 0);
+  for (let c = 0; c < cols; c++) {
+    let numeric = 0;
+    let other = 0;
+    for (const row of body.rows) {
+      const cell = row.cells[c];
+      if (!cell) continue;
+      const t = cell.textContent.trim();
+      if (t.length > 48) cell.classList.add("wrap");
+      if (t === "" || t === "—") continue;
+      if (NUMERIC.test(t)) numeric++;
+      else other++;
+    }
+    if (numeric > 0 && other === 0) {
+      head?.cells[c]?.classList.add("num");
+      for (const row of body.rows) row.cells[c]?.classList.add("num");
+    }
+  }
+  const scroller = table.parentElement;
+  if (scroller?.classList.contains("table-scroll") && body.rows.length > maxRows) scroller.classList.add("tall");
+  return table;
+}
+
 export const humanize = (s) => (typeof s === "string" ? s.replaceAll("_", " ") : String(s ?? "—"));

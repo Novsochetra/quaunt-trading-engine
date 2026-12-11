@@ -56,12 +56,12 @@ export function settle(el) {
  * Replace the children of `container` with `nodes`, smoothly animating the container's height from
  * its old size to the new one (FLIP) and fading the new content in.
  */
-export function swapContent(container, nodes) {
+export function swapContent(container, nodes, { quiet = false } = {}) {
   const from = container.getBoundingClientRect().height;
   for (const a of container.getAnimations?.() ?? []) a.cancel();
   while (container.firstChild) container.removeChild(container.firstChild);
   const wrap = document.createElement("div");
-  wrap.className = "content-in";
+  wrap.className = quiet ? "content-in quiet" : "content-in";
   for (const n of nodes) if (n) wrap.appendChild(n);
   container.appendChild(wrap);
   staggerRows(wrap);

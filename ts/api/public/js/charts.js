@@ -2,7 +2,7 @@
 // (validated palette: categorical slots 1-3 all-pairs, one-hue ordinal ramp), so light/dark swap in
 // CSS. Every chart has a hover layer (crosshair or per-mark tooltip) and a table view, so no value
 // is reachable only by hovering. All labels are inserted as text nodes.
-import { clear, fmtNum, fmtUtc, h, s } from "./dom.js";
+import { clear, fmtNum, fmtUtc, h, polishTable, s } from "./dom.js";
 import { setVar } from "./motion.js";
 
 const DEFAULT_W = 760;
@@ -115,7 +115,7 @@ const tipRow = (value, label, keyClass) =>
 
 /** Data table in a <details> element (the chart's table view). */
 export function tableView(columns, rows, summary = "Show data table") {
-  return h(
+  const el = h(
     "details",
     { class: "table-view" },
     h("summary", {}, summary),
@@ -148,6 +148,8 @@ export function tableView(columns, rows, summary = "Show data table") {
       ),
     ),
   );
+  polishTable(el.querySelector("table"));
+  return el;
 }
 
 export function legend(items) {

@@ -1,7 +1,20 @@
 // QuantLab dashboard (read-only). Vanilla ES modules, no build step. All text is inserted as text
 // nodes via dom.js; the only action is engaging the kill switch (with confirmation).
 import { barChart, legend, lineChart, rangeChart, regimeStrips, stackedColumns, tableView, widthOf } from "./charts.js";
-import { clear, extLink, fmtAge, fmtDate, fmtDecimal, fmtMetric, fmtNum, fmtPct, fmtUtc, h, humanize } from "./dom.js";
+import {
+  clear,
+  extLink,
+  fmtAge,
+  fmtDate,
+  fmtDecimal,
+  fmtMetric,
+  fmtNum,
+  fmtPct,
+  fmtUtc,
+  h,
+  humanize,
+  polishTable,
+} from "./dom.js";
 import { fadeIn, leave, reducedMotion, settle, setVar, swapContent } from "./motion.js";
 
 // ------------------------------------------------------------------ data access
@@ -12,12 +25,29 @@ class ApiFailure extends Error {
   }
 }
 
-async function api(path) {
+async function fetchJson(path) {
   const res = await fetch(path, { headers: { accept: "application/json" } });
   const body = await res.json().catch(() => null);
   if (!res.ok) throw new ApiFailure(res.status, body?.error?.message ?? res.statusText);
   return body;
 }
+
+// Several cards on one page read the same endpoint (e.g. the overview strip and its cards); share one
+// request per path for a few seconds. Refresh clears it. Results are treated as read-only.
+const apiCache = new Map();
+const API_TTL_MS = 5000;
+
+function api(path) {
+  const hit = apiCache.get(path);
+  if (hit && Date.now() - hit.at < API_TTL_MS) return hit.promise;
+  const promise = fetchJson(path);
+  apiCache.set(path, { at: Date.now(), promise });
+  promise.catch(() => apiCache.delete(path));
+  return promise;
+}
+
+// Reload functions of the cards and stats on the current page (used by Refresh).
+let reloaders = [];
 
 const qs = (params) => {
   const u = new URLSearchParams();
@@ -113,6 +143,14 @@ function signed(v, digits = 2) {
   return h("span", { class: cls }, arrow, n > 0 ? "+" : "", fmtNum(n, digits));
 }
 
+/** Signed percentage of a ratio (0.0123 -> ▲ +1.23%). */
+function signedPct(ratio, digits = 2) {
+  const n = Number(ratio);
+  if (!Number.isFinite(n)) return "—";
+  const cls = n > 0 ? "sig-pos" : n < 0 ? "sig-neg" : "sig-flat";
+  return h("span", { class: cls }, n > 0 ? "▲ +" : n < 0 ? "▼ " : "", fmtPct(n, digits));
+}
+
 /** Direction / side with an accent and an arrow (long, buy = up; short, sell = down). */
 function sideText(v) {
   const t = String(v ?? "—");
@@ -126,7 +164,7 @@ const empty = (msg) => h("p", { class: "empty" }, h("strong", {}, "No data yet. 
 
 function table(columns, rows, opts = {}) {
   if (rows.length === 0) return empty(opts.empty ?? "No records.");
-  return h(
+  const el = h(
     "div",
     { class: "table-scroll" },
     h(
@@ -154,6 +192,8 @@ function table(columns, rows, opts = {}) {
       ),
     ),
   );
+  polishTable(el.querySelector("table"), opts);
+  return el;
 }
 
 const kv = (pairs) =>
@@ -194,23 +234,176 @@ function card(title, source, loader, opts = {}) {
   );
   const el = h(
     "section",
-    { class: `card${opts.wide ? " wide" : ""}` },
+    { class: `card span-${opts.span ?? (opts.wide ? 12 : 6)}`, id: opts.id },
     h("header", {}, h("h2", {}, title), source ? h("span", { class: "source" }, "source: ", code(source)) : null),
     body,
   );
-  Promise.resolve()
-    .then(() => loader(body))
-    .then((nodes) => {
-      swapContent(body, [nodes].flat());
-      body.removeAttribute("aria-busy");
-    })
-    .catch((err) => {
-      swapContent(body, [
-        h("p", { class: "error" }, badge("failed", "critical"), ` Could not load ${source ?? title}: ${err.message}`),
-      ]);
-      body.removeAttribute("aria-busy");
-    });
+  const run = (quiet = false) =>
+    Promise.resolve()
+      .then(() => loader(body))
+      .then((nodes) => swapContent(body, [nodes].flat(), { quiet }))
+      .catch((err) =>
+        swapContent(
+          body,
+          [
+            h(
+              "p",
+              { class: "error" },
+              badge("failed", "critical"),
+              ` Could not load ${source ?? title}: ${err.message}`,
+            ),
+          ],
+          { quiet },
+        ),
+      )
+      .finally(() => body.removeAttribute("aria-busy"));
+  reloaders.push({ el, run: () => run(true) });
+  run();
   return el;
+}
+
+/**
+ * At-a-glance strip: one clickable tile per question ("is the price moving?", "is data fresh?").
+ * Each tile loads on its own; `load` returns {value, sub, kind}. Kind tints a 2px edge and is always
+ * paired with text, never colour alone.
+ */
+function statTile(label, href, load, targetId) {
+  const value = h("div", { class: "stat-value" }, h("span", { class: "stat-skeleton", "aria-hidden": "true" }));
+  const sub = h("div", { class: "stat-sub" }, " ");
+  const el = h("a", { class: "stat", href }, h("div", { class: "stat-label" }, label), value, sub);
+  if (targetId) el.addEventListener("click", (e) => focusCard(e, targetId));
+  const run = () =>
+    Promise.resolve()
+      .then(load)
+      .then((r) => {
+        clear(value).append(...[r.value].flat());
+        clear(sub).append(...[r.sub ?? " "].flat());
+        el.className = `stat status-${r.kind ?? "neutral"}`;
+      })
+      .catch((err) => {
+        clear(value).append("—");
+        clear(sub).append(`unavailable: ${err.message}`);
+        el.className = "stat status-serious";
+      })
+      .finally(() => fadeIn(value));
+  reloaders.push({ el, run });
+  run();
+  return el;
+}
+
+/** Scroll to a card on the current page and briefly highlight its frame. */
+function focusCard(e, id) {
+  const target = document.getElementById(id);
+  if (!target) return;
+  e.preventDefault();
+  target.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "start" });
+  target.classList.remove("flash");
+  void target.getBoundingClientRect();
+  target.classList.add("flash");
+}
+
+const summary = (label, tiles) => h("section", { class: "summary", "aria-label": label }, tiles);
+
+/** Signed amount as plain nodes for a stat value (arrow + sign + number). */
+const pnlValue = (n) => signed(n);
+
+async function pnlStats() {
+  const trades = payloads(await api("/execution/outcomes?limit=500"));
+  const net = trades.reduce((a, t) => a + (Number(t.net_pnl_quote) || 0), 0);
+  const wins = trades.filter((t) => Number(t.net_pnl_quote) > 0).length;
+  return { trades, net, wins };
+}
+
+function killStat() {
+  return statTile("Kill switch", "#risk", async () => {
+    const ks = await api("/risk/kill-switch");
+    return ks.engaged
+      ? { value: "ENGAGED", sub: `set by ${humanize(ks.source)}`, kind: "critical" }
+      : { value: "off", sub: "trading allowed", kind: "good" };
+  });
+}
+
+function overviewSummary() {
+  return summary("At a glance", [
+    statTile("BTC/USDT spot", "#market", async () => {
+      const snaps = (await api("/market/snapshot/latest")).snapshots.map((r) => r.payload).filter(Boolean);
+      const p = snaps.find((x) => x.instrument.market_type === "spot") ?? snaps[0];
+      if (!p) return { value: "—", sub: "no snapshot yet" };
+      const r1 = p.metrics.find((m) => m.name === "return_1")?.value;
+      return {
+        value: fmtDecimal(p.close_price),
+        sub: [Number.isFinite(r1) ? signedPct(r1) : "", ` ${p.timeframe} · candle ${fmtAge(p.as_of)}`],
+        kind: p.data_quality_status === "ok" ? "neutral" : statusKind(p.data_quality_status),
+      };
+    }),
+    statTile("Regime (default model)", "#regimes", async () => {
+      const items = (await api("/regimes/latest")).items;
+      const r = items.find((i) => regimeModelRole(i, i.payload ?? i.contract ?? i) === "default") ?? items[0];
+      if (!r) return { value: "—", sub: "not classified yet" };
+      const c = r.payload ?? r.contract ?? r;
+      const conf = r.confidence ?? c.confidence;
+      return {
+        value: humanize(r.regime_label ?? c.regime_label),
+        sub: `confidence ${conf === null || conf === undefined ? "n/a" : fmtNum(conf, 2)} · ${fmtAge(r.feature_timestamp ?? c.feature_timestamp)}`,
+      };
+    }),
+    statTile(
+      "Data health",
+      "#overview",
+      async () => {
+        const hl = await api("/health");
+        const n = hl.stale_flags.length;
+        return {
+          value: [h("span", { "aria-hidden": "true" }, `${ICON[statusKind(hl.status)]} `), humanize(hl.status)],
+          sub: n ? `${n} stale flag${n === 1 ? "" : "s"}` : "all feeds fresh",
+          kind: statusKind(hl.status),
+        };
+      },
+      "overview-health",
+    ),
+    killStat(),
+    statTile("Paper PnL (net, derived)", "#execution", async () => {
+      const { trades, net, wins } = await pnlStats();
+      if (trades.length === 0) return { value: "—", sub: "no closed trades" };
+      return {
+        value: pnlValue(net),
+        sub: `${trades.length} trades · win rate ${fmtPct(wins / trades.length, 0)}`,
+      };
+    }),
+    statTile("News", "#news", async () => {
+      const ev = (await api("/news/events?limit=50")).items;
+      if (ev.length === 0) return { value: "—", sub: "no events collected" };
+      const unverified = ev.filter((e) => statusKind(e.verification_status) !== "good").length;
+      return {
+        value: `${unverified} unverified`,
+        sub: `of latest ${ev.length} · newest ${fmtAge(ev[0].first_discovered_at)}`,
+        kind: unverified ? "warning" : "good",
+      };
+    }),
+  ]);
+}
+
+function executionSummary() {
+  return summary("Paper trading at a glance", [
+    statTile("Net PnL (derived)", "#execution", async () => {
+      const { trades, net } = await pnlStats();
+      return trades.length
+        ? { value: pnlValue(net), sub: "sum of closed trades, after costs" }
+        : { value: "—", sub: "no closed trades" };
+    }),
+    statTile("Closed trades", "#execution", async () => {
+      const { trades, wins } = await pnlStats();
+      return trades.length
+        ? { value: String(trades.length), sub: `${wins} winners · win rate ${fmtPct(wins / trades.length, 0)}` }
+        : { value: "0", sub: "no closed trades" };
+    }),
+    statTile("Open positions", "#execution", async () => {
+      const pos = payloads(await api("/execution/positions")).filter((p) => Number(p.quantity) !== 0);
+      const upnl = pos.reduce((a, p) => a + (Number(p.unrealized_pnl_quote) || 0), 0);
+      return { value: String(pos.length), sub: pos.length ? ["unrealized ", signed(upnl)] : "flat" };
+    }),
+    killStat(),
+  ]);
 }
 
 function validationNote(items) {
@@ -251,8 +444,9 @@ async function refreshKillBadge() {
   }
   if (state === lastKillState) return;
   lastKillState = state;
-  clear(slot).appendChild(node);
-  fadeIn(node);
+  const link = h("a", { href: "#risk", class: "kill-link", title: "Open Validation & Risk (kill switch)" }, node);
+  clear(slot).appendChild(link);
+  fadeIn(link);
 }
 
 function engageDialog(onDone) {
@@ -321,78 +515,83 @@ function engageDialog(onDone) {
   return dialog;
 }
 
-function killSwitchCard() {
-  return card("Kill switch / emergency stop", "GET /risk/kill-switch", async () => {
-    const ks = await api("/risk/kill-switch");
-    const result = h("div");
-    const button = h(
-      "button",
-      {
-        class: "danger",
-        type: "button",
-        on: {
-          click: () => {
-            const dlg = engageDialog((r) => {
-              clear(result).appendChild(
-                h(
-                  "p",
-                  {},
-                  badge("engaged", "critical"),
-                  r.file_created ? " Kill switch file created." : " Kill switch file was already present.",
-                  r.audit_logged ? ` Audit entry #${r.audit_id}.` : ` Audit log write FAILED: ${r.audit_error}`,
-                ),
-              );
-              refreshKillBadge();
-            });
-            dlg.showModal();
+function killSwitchCard(opts = {}) {
+  return card(
+    "Kill switch / emergency stop",
+    "GET /risk/kill-switch",
+    async () => {
+      const ks = await api("/risk/kill-switch");
+      const result = h("div");
+      const button = h(
+        "button",
+        {
+          class: "danger",
+          type: "button",
+          on: {
+            click: () => {
+              const dlg = engageDialog((r) => {
+                clear(result).appendChild(
+                  h(
+                    "p",
+                    {},
+                    badge("engaged", "critical"),
+                    r.file_created ? " Kill switch file created." : " Kill switch file was already present.",
+                    r.audit_logged ? ` Audit entry #${r.audit_id}.` : ` Audit log write FAILED: ${r.audit_error}`,
+                  ),
+                );
+                refreshKillBadge();
+              });
+              dlg.showModal();
+            },
           },
         },
-      },
-      "Engage kill switch…",
-    );
-    return [
-      h(
-        "div",
-        { class: "kill-state" },
-        ks.engaged ? badge("engaged", "critical") : badge("disengaged", "good"),
-        h("span", { class: "muted" }, ` determined by: ${humanize(ks.source)}`),
-      ),
-      kv([
-        ["File override", ks.file_present ? "present (engaged while it exists)" : "absent"],
-        ks.file_content
-          ? [
-              "File reason",
-              `${ks.file_content.reason ?? "—"} (${ks.file_content.actor ?? "?"}, ${fmtUtc(ks.file_content.engaged_at)})`,
-            ]
+        "Engage kill switch…",
+      );
+      return [
+        h(
+          "div",
+          { class: "kill-state" },
+          ks.engaged ? badge("engaged", "critical") : badge("disengaged", "good"),
+          h("span", { class: "muted" }, ` determined by: ${humanize(ks.source)}`),
+        ),
+        kv([
+          ["File override", ks.file_present ? "present (engaged while it exists)" : "absent"],
+          ks.file_content
+            ? [
+                "File reason",
+                `${ks.file_content.reason ?? "—"} (${ks.file_content.actor ?? "?"}, ${fmtUtc(ks.file_content.engaged_at)})`,
+              ]
+            : null,
+          ["DB state", ks.db_engaged === null ? "unknown (fails closed)" : ks.db_engaged ? "engaged" : "disengaged"],
+          [
+            "Last DB transition",
+            ks.changed_at ? `${fmtUtc(ks.changed_at)} by ${ks.actor}: ${ks.reason}` : "none recorded",
+          ],
+          ks.error ? ["Error", ks.error] : null,
+        ]),
+        ks.history.length
+          ? tableView(
+              [
+                { label: "When", value: (r) => fmtUtc(r.changed_at) },
+                { label: "State", value: (r) => (r.engaged ? "engaged" : "disengaged") },
+                { label: "Actor", value: (r) => r.actor },
+                { label: "Reason", value: (r) => r.reason },
+              ],
+              ks.history,
+              "Transition history",
+            )
           : null,
-        ["DB state", ks.db_engaged === null ? "unknown (fails closed)" : ks.db_engaged ? "engaged" : "disengaged"],
-        [
-          "Last DB transition",
-          ks.changed_at ? `${fmtUtc(ks.changed_at)} by ${ks.actor}: ${ks.reason}` : "none recorded",
-        ],
-        ks.error ? ["Error", ks.error] : null,
-      ]),
-      ks.history.length
-        ? tableView(
-            [
-              { label: "When", value: (r) => fmtUtc(r.changed_at) },
-              { label: "State", value: (r) => (r.engaged ? "engaged" : "disengaged") },
-              { label: "Actor", value: (r) => r.actor },
-              { label: "Reason", value: (r) => r.reason },
-            ],
-            ks.history,
-            "Transition history",
-          )
-        : null,
-      h(
-        "div",
-        { class: "actions" },
-        button,
-        h("span", { class: "muted" }, "Disengaging is CLI-only (human actor required)."),
-      ),
-      result,
-    ];
-  });
+        h(
+          "div",
+          { class: "actions" },
+          button,
+          h("span", { class: "muted" }, "Disengaging is CLI-only (human actor required)."),
+        ),
+        result,
+      ];
+    },
+    opts,
+  );
 }
 
 // ------------------------------------------------------------------ shared renderers
@@ -458,7 +657,7 @@ function regimeCurrent(res) {
   const items = res.items
     .map((r, i) => ({ r, i, role: regimeModelRole(r, r.payload ?? r.contract ?? r) }))
     .sort((a, b) => Number(b.role === "default") - Number(a.role === "default") || a.i - b.i);
-  return items.slice(0, 4).map(({ r, role }) => {
+  const blocks = items.slice(0, 4).map(({ r, role }) => {
     const c = r.payload ?? r.contract ?? r;
     const label = r.regime_label ?? c.regime_label;
     const conf = r.confidence ?? c.confidence;
@@ -500,6 +699,7 @@ function regimeCurrent(res) {
       ),
     );
   });
+  return h("div", { class: "regime-list" }, blocks);
 }
 
 function eventList(items) {
@@ -575,60 +775,79 @@ function calendarTable(items) {
 function overview() {
   const now = new Date();
   return [
+    overviewSummary(),
     card(
       "BTC market snapshot",
       "GET /market/snapshot/latest",
       async () => snapshotTiles((await api("/market/snapshot/latest")).snapshots.filter((r) => r.payload)),
       { wide: true },
     ),
-    card("Current regime", "GET /regimes/latest", async () => regimeCurrent(await api("/regimes/latest"))),
-    card("Data health", "GET /health", async () => {
-      const hl = await api("/health");
-      return [
-        h(
-          "p",
-          {},
-          "Overall: ",
-          badge(hl.status),
-          h("span", { class: "muted" }, ` checked ${fmtUtc(hl.checked_at)}; stale after ${hl.stale_after_hours} h`),
-        ),
-        hl.stale_flags.length
-          ? h(
-              "ul",
-              { class: "flags" },
-              hl.stale_flags.map((f) => h("li", {}, badge("stale", "serious"), " ", f)),
-            )
-          : h("p", {}, badge("ok"), " no stale flags"),
-        Array.isArray(hl.ingestion)
-          ? table(
-              [
-                ["Job type", (r) => r.job_type],
-                ["Last status", (r) => badge(r.last_status)],
-                [
-                  "Last success",
-                  (r) => (r.last_success_at ? `${fmtUtc(r.last_success_at)} (${fmtAge(r.last_success_at)})` : "never"),
-                ],
-                ["Fresh", (r) => (r.stale ? badge("stale") : badge("ok"))],
-              ],
-              hl.ingestion,
-              { empty: "No ingestion jobs have run yet." },
-            )
-          : null,
-        hl.live_collector?.present
-          ? provenance(
-              `live collector: ${hl.live_collector.status}`,
-              `heartbeat ${fmtUtc(hl.live_collector.generated_at)} (${fmtAge(hl.live_collector.generated_at)})`,
-            )
-          : provenance("live collector: no heartbeat file"),
-      ];
+    card("Current regime", "GET /regimes/latest", async () => regimeCurrent(await api("/regimes/latest")), {
+      span: 4,
     }),
-    card("Latest news events", "GET /news/events", async () => {
-      const ev = await api("/news/events?limit=8&articles=1");
-      return [
-        eventList(ev.items),
-        provenance("newest discovered first", "verification by deterministic rules (never AI)"),
-      ];
-    }),
+    card(
+      "Data health",
+      "GET /health",
+      async () => {
+        const hl = await api("/health");
+        return [
+          h(
+            "p",
+            {},
+            "Overall: ",
+            badge(hl.status),
+            h("span", { class: "muted" }, ` checked ${fmtUtc(hl.checked_at)}; stale after ${hl.stale_after_hours} h`),
+          ),
+          hl.stale_flags.length
+            ? h(
+                "ul",
+                { class: "flags" },
+                hl.stale_flags.map((f) => h("li", {}, badge("stale", "serious"), " ", f)),
+              )
+            : h("p", {}, badge("ok"), " no stale flags"),
+          Array.isArray(hl.ingestion)
+            ? hl.ingestion.length
+              ? h(
+                  "ul",
+                  { class: "jobs", "aria-label": "Ingestion jobs" },
+                  hl.ingestion.map((r) =>
+                    h(
+                      "li",
+                      { class: "job" },
+                      h("span", { class: "job-name" }, r.job_type),
+                      h(
+                        "span",
+                        { class: "job-age", title: r.last_success_at ? fmtUtc(r.last_success_at) : "never succeeded" },
+                        r.last_success_at ? fmtAge(r.last_success_at) : "never",
+                      ),
+                      r.stale ? badge("stale", "serious") : badge(r.last_status),
+                    ),
+                  ),
+                )
+              : empty("No ingestion jobs have run yet.")
+            : null,
+          hl.live_collector?.present
+            ? provenance(
+                `live collector: ${hl.live_collector.status}`,
+                `heartbeat ${fmtUtc(hl.live_collector.generated_at)} (${fmtAge(hl.live_collector.generated_at)})`,
+              )
+            : provenance("live collector: no heartbeat file"),
+        ];
+      },
+      { span: 4, id: "overview-health" },
+    ),
+    card(
+      "Latest news events",
+      "GET /news/events",
+      async () => {
+        const ev = await api("/news/events?limit=8&articles=1");
+        return [
+          eventList(ev.items),
+          provenance("newest discovered first", "verification by deterministic rules (never AI)"),
+        ];
+      },
+      { span: 4 },
+    ),
     card(
       "Upcoming economic events (14 days)",
       "GET /news/calendar",
@@ -891,7 +1110,7 @@ function market() {
 const VERIFIED = new Set(["verified_primary", "corroborated"]);
 
 function news() {
-  const out = h("div", { class: "grid" });
+  const out = h("div", { class: "layout" });
   const form = h(
     "form",
     { class: "filters" },
@@ -1363,7 +1582,7 @@ function backtestTable(rows) {
 }
 
 function strategies() {
-  const detail = h("div", { class: "grid" });
+  const detail = h("div", { class: "layout" });
   return [
     card(
       "Strategy specifications",
@@ -1415,29 +1634,34 @@ function strategies() {
 
 function validationRisk() {
   return [
-    killSwitchCard(),
-    card("Risk policy", "GET /risk/policy", async () => {
-      const res = await api("/risk/policy");
-      if (res.items.length === 0)
-        return empty("No risk policy exists (create one with `quantlab risk policy-create`, human only).");
-      return res.items.map((p) =>
-        h(
-          "div",
-          {},
-          h("h3", {}, `${p.policy_id} v${p.version}`),
-          kv(
-            Object.entries(p.limits)
-              .filter(([k]) => k !== "instruments")
-              .map(([k, v]) => [humanize(k), Array.isArray(v) ? v.join(", ") : String(v)]),
+    killSwitchCard({ span: 5 }),
+    card(
+      "Risk policy",
+      "GET /risk/policy",
+      async () => {
+        const res = await api("/risk/policy");
+        if (res.items.length === 0)
+          return empty("No risk policy exists (create one with `quantlab risk policy-create`, human only).");
+        return res.items.map((p) =>
+          h(
+            "div",
+            {},
+            h("h3", {}, `${p.policy_id} v${p.version}`),
+            kv(
+              Object.entries(p.limits)
+                .filter(([k]) => k !== "instruments")
+                .map(([k, v]) => [humanize(k), Array.isArray(v) ? v.join(", ") : String(v)]),
+            ),
+            provenance(
+              `created by ${p.created_by_type}:${p.created_by_id} at ${fmtUtc(p.created_at)}`,
+              `${p.version_count} version(s)`,
+              `hash ${p.limits_hash.slice(0, 12)}…`,
+            ),
           ),
-          provenance(
-            `created by ${p.created_by_type}:${p.created_by_id} at ${fmtUtc(p.created_at)}`,
-            `${p.version_count} version(s)`,
-            `hash ${p.limits_hash.slice(0, 12)}…`,
-          ),
-        ),
-      );
-    }),
+        );
+      },
+      { span: 7 },
+    ),
     card(
       "Validation reports (gates)",
       "GET /validation/reports",
@@ -1527,7 +1751,7 @@ function validationRisk() {
 
 function execution() {
   return [
-    killSwitchCard(),
+    executionSummary(),
     card(
       "Paper positions",
       "GET /execution/positions",
@@ -1644,37 +1868,48 @@ function execution() {
       },
       { wide: true },
     ),
-    card("Execution quality", "GET /execution/quality", async () => {
-      const res = await api("/execution/quality?limit=50");
-      return table(
-        [
-          ["Strategy", (r) => strategyRef(r.payload?.strategy)],
-          ["Mode", (r) => r.payload?.mode],
-          ["Orders", (r) => fmtNum(r.payload?.order_count, 0)],
-          ["Fill rate", (r) => fmtPct(r.payload?.fill_rate)],
+    killSwitchCard({ span: 4 }),
+    card(
+      "Execution quality",
+      "GET /execution/quality",
+      async () => {
+        const res = await api("/execution/quality?limit=50");
+        return table(
           [
-            "Slippage bps (exp.)",
-            (r) => `${fmtNum(r.payload?.avg_slippage_bps)} (${fmtNum(r.payload?.expected_slippage_bps)})`,
+            ["Strategy", (r) => strategyRef(r.payload?.strategy)],
+            ["Mode", (r) => r.payload?.mode],
+            ["Orders", (r) => fmtNum(r.payload?.order_count, 0)],
+            ["Fill rate", (r) => fmtPct(r.payload?.fill_rate)],
+            [
+              "Slippage bps (exp.)",
+              (r) => `${fmtNum(r.payload?.avg_slippage_bps)} (${fmtNum(r.payload?.expected_slippage_bps)})`,
+            ],
+            ["Rejections", (r) => fmtNum(r.payload?.rejections, 0)],
           ],
-          ["Rejections", (r) => fmtNum(r.payload?.rejections, 0)],
-        ],
-        res.items,
-        { empty: "No ExecutionQualityReport exists." },
-      );
-    }),
-    card("Research feedback tasks", "GET /execution/feedback", async () => {
-      const res = await api("/execution/feedback?limit=50");
-      return table(
-        [
-          ["Task", (r) => r.payload?.title],
-          ["Target", (r) => r.payload?.target_engine],
-          ["Priority", (r) => r.payload?.priority],
-          ["Status", (r) => badge(r.payload?.status ?? "invalid", "neutral")],
-        ],
-        res.items,
-        { empty: "No ResearchFeedbackTask exists." },
-      );
-    }),
+          res.items,
+          { empty: "No ExecutionQualityReport exists." },
+        );
+      },
+      { span: 4 },
+    ),
+    card(
+      "Research feedback tasks",
+      "GET /execution/feedback",
+      async () => {
+        const res = await api("/execution/feedback?limit=50");
+        return table(
+          [
+            ["Task", (r) => r.payload?.title],
+            ["Target", (r) => r.payload?.target_engine],
+            ["Priority", (r) => r.payload?.priority],
+            ["Status", (r) => badge(r.payload?.status ?? "invalid", "neutral")],
+          ],
+          res.items,
+          { empty: "No ResearchFeedbackTask exists." },
+        );
+      },
+      { span: 4 },
+    ),
   ];
 }
 
@@ -1716,6 +1951,35 @@ function moveIndicator(instant = false) {
 }
 
 let routeToken = 0;
+let updatedAt = 0;
+
+function stampUpdated() {
+  updatedAt = Date.now();
+  document.getElementById("rendered-at").textContent = `rendered ${fmtUtc(new Date(updatedAt).toISOString())}`;
+  tickUpdated();
+}
+
+function tickUpdated() {
+  const el = document.getElementById("updated");
+  if (!el || !updatedAt) return;
+  const s = Math.round((Date.now() - updatedAt) / 1000);
+  el.textContent =
+    s < 5 ? "updated just now" : s < 60 ? `updated ${s}s ago` : `updated ${fmtAge(new Date(updatedAt).toISOString())}`;
+}
+
+/** Reload every card on the current page in place: old content stays until new data arrives. */
+async function refresh() {
+  const btn = document.getElementById("refresh");
+  if (btn?.classList.contains("busy")) return;
+  btn?.classList.add("busy");
+  btn?.setAttribute("aria-busy", "true");
+  apiCache.clear();
+  reloaders = reloaders.filter((r) => r.el.isConnected);
+  await Promise.allSettled([...reloaders.map((r) => r.run()), refreshKillBadge()]);
+  stampUpdated();
+  btn?.classList.remove("busy");
+  btn?.removeAttribute("aria-busy");
+}
 
 async function route(first = false) {
   const token = ++routeToken;
@@ -1732,20 +1996,42 @@ async function route(first = false) {
   if (token !== routeToken) return; // a newer navigation superseded this one
   settle(main);
   clear(main);
+  reloaders = [];
+  apiCache.clear();
   const index = Object.keys(SECTIONS).indexOf(key) + 1;
   main.appendChild(
     h(
       "div",
       { class: "page-head" },
       h("h1", {}, h("span", { class: "crumb" }, `${index} · quantlab / `), title),
-      h("span", { class: "page-hint" }, "keys 1–8 switch sections"),
+      h(
+        "div",
+        { class: "page-tools" },
+        h(
+          "span",
+          { class: "page-hint" },
+          h("kbd", {}, "1"),
+          "–",
+          h("kbd", {}, "8"),
+          " sections · ",
+          h("kbd", {}, "R"),
+          " refresh",
+        ),
+        h("span", { id: "updated", class: "updated", "aria-live": "off" }),
+        h(
+          "button",
+          { id: "refresh", type: "button", class: "ghost", "aria-keyshortcuts": "R", on: { click: () => refresh() } },
+          h("span", { class: "refresh-icon", "aria-hidden": "true" }, "↻"),
+          " Refresh",
+        ),
+      ),
     ),
   );
   const cards = render();
   for (const [i, c] of cards.entries()) setVar(c, "--i", Math.min(i, 10));
-  main.appendChild(h("div", { class: "grid view" }, cards));
+  main.appendChild(h("div", { class: "layout view" }, cards));
   if (!first) window.scrollTo({ top: 0, behavior: "auto" });
-  document.getElementById("rendered-at").textContent = `rendered ${fmtUtc(new Date().toISOString())}`;
+  stampUpdated();
 }
 
 function tickClock() {
@@ -1766,6 +2052,9 @@ function onKey(e) {
   if (Number.isInteger(n) && n >= 1 && n <= keys.length) {
     e.preventDefault();
     location.hash = keys[n - 1];
+  } else if (e.key === "r" || e.key === "R") {
+    e.preventDefault();
+    refresh();
   }
 }
 
@@ -1788,7 +2077,10 @@ function init() {
   // fonts can change nav widths after first layout
   document.fonts?.ready.then(() => moveIndicator(true));
   tickClock();
-  setInterval(tickClock, 1000);
+  setInterval(() => {
+    tickClock();
+    tickUpdated();
+  }, 1000);
   refreshKillBadge();
   setInterval(refreshKillBadge, 30_000);
 }

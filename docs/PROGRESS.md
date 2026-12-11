@@ -91,6 +91,6 @@ Status legend: `[x]` done (tests + acceptance criteria verified) · `[~]` in pro
 - [ ] Acceptance criteria verified
 
 ## Dashboard & integration
-- [ ] Read API
-- [ ] Dashboard (8 sections)
+- [x] Read API (`docs/engines/api_dashboard.md`)
+- [x] Dashboard (8 sections)
 - [ ] End-to-end pipeline test
